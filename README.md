@@ -24,6 +24,7 @@ android/                   مشروع أندرويد (WebView) — Gradle
 scripts/
   build.sh                 بناء APK بلا Gradle (المسار المتحقَّق)
   release.sh               روتين الإصدار: بناء + نشر + commit + tag + release
+  push_api.py              نفس الدفع ولكن بلا git (GitHub API) — للبيئات اللي كتمنع git remotes
   make_manifest.py         توليد _manifest.json لمشروع surge
   make_index.py            توليد projects.json + النسخ المحلية
   titles-*.json            قواعد أسماء الملفات المقروءة
@@ -83,6 +84,13 @@ GH_TOKEN=... ./scripts/release.sh 1.0.3 4 "ملاحظات"
 
 كيدير: يبدّل النسخة فـ`www/app.js` و`version.json`، يبني ويوقّع، ينشر على surge، commit + tag،
 ثم GitHub release بالـAPK كـasset، وأخيرا كينزّل الـasset كيڭارن الحجم والـsha256 مع المبني.
+
+إلا كنت فبيئة ما كتسمحش بـ`git push` (بحال sandbox الوكيل)، استعمل:
+
+```bash
+GH_TOKEN=... python3 scripts/push_api.py --repo khazna --root . --message "v1.0.3" \
+  --release v1.0.3 --asset android/build/khazna-1.0.3.apk --notes "..."
+```
 
 ## التطبيق
 
