@@ -3,7 +3,7 @@
    No framework, no build step. */
 'use strict';
 
-const VERSION = '1.0.2';
+const VERSION = '1.0.3';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const COLL = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' });
@@ -40,7 +40,7 @@ const STR = {
   ar: {
     app: 'خزانة', tagline: 'كل ملفاتي في مكان واحد', projects: 'المشاريع', search_all: 'ابحث في كل الملفات…',
     search_in: 'ابحث في هذا المشروع…', search_hint: 'اكتب كلمة وابحث في كل الملفات', files: 'ملفات',
-    total: 'الحجم', updated: 'آخر تحديث', projects_n: 'مشاريع', all: 'الكل', audio: 'صوت', image: 'صور',
+    total: 'الحجم', updated: 'آخر تحديث', projects_n: 'مشاريع', projects_1: 'مشروع', all: 'الكل', audio: 'صوت', image: 'صور',
     book: 'كتب', data: 'بيانات', page: 'صفحات', other: 'أخرى', open: 'فتح', play: 'تشغيل', download: 'تنزيل',
     copy: 'نسخ الرابط', share: 'مشاركة', open_site: 'فتح في الموقع', copied: 'تم نسخ الرابط.',
     downloaded: 'تم التنزيل في مجلد التنزيلات.', dl_browser: 'سيُفتح في المتصفح — نزّله من هناك.',
@@ -57,13 +57,16 @@ const STR = {
     speed: 'سرعة التشغيل', back15: '15 ثانية للخلف', fwd15: '15 ثانية للأمام', minus15: '-15 ثانية',
     plus15: '+15 ثانية', other_files: 'ملفات', title_home: 'خزانة', title_search: 'بحث — خزانة',
     a11y_file: (title, type, size) => '{title}، {type}، {size}'.replace("{title}", title).replace("{type}", type).replace("{size}", size),
-    title_settings: 'الإعدادات — خزانة', a11y_row: 'ملف',
+    title_settings: 'الإعدادات — خزانة', a11y_row: 'ملف', books_n: 'كتب', books_1: 'كتاب', my_books: 'كتبي',
+    my_projects: 'مشاريعي', books_here: 'كتب هذا المشروع', s_cover: 'الغلاف', s_audio: 'الصوت',
+    s_epub: 'الكتاب (EPUB)', s_pdf: 'PDF', s_images: 'الصور', s_data: 'البيانات', s_pages: 'الصفحات',
+    s_video: 'الفيديو', s_archive: 'الأرشيف', s_other: 'أخرى',
   },
   en: {
     app: 'Khazna', tagline: 'All my files in one place', projects: 'Projects',
     search_all: 'Search all files…', search_in: 'Search this project…',
     search_hint: 'Type a word to search every file', files: 'files', total: 'Size', updated: 'Updated',
-    projects_n: 'projects', all: 'All', audio: 'Audio', image: 'Images', book: 'Books', data: 'Data',
+    projects_n: 'projects', projects_1: 'project', all: 'All', audio: 'Audio', image: 'Images', book: 'Books', data: 'Data',
     page: 'Pages', other: 'Other', open: 'Open', play: 'Play', download: 'Download', copy: 'Copy link',
     share: 'Share', open_site: 'Open on the site', copied: 'Link copied.', downloaded: 'Saved to Downloads.',
     dl_browser: 'Opening in the browser — save it from there.', empty_p: 'No files in this project.',
@@ -74,20 +77,23 @@ const STR = {
     about: 'About',
     about_txt: 'Khazna reads the manifests of your surge projects and shows them in one place. The Android app downloads files straight to your phone.',
     get_apk: 'Get the Android app', cache_cleared: 'Cache cleared.', refreshed: 'Indexes refreshed.',
-    index_of: 'index', files_n: 'files', prev: 'Previous', next: 'Next', preview: 'Preview', close: 'Close',
+    index_of: 'index', files_n: 'files', files_1: 'file', prev: 'Previous', next: 'Next', preview: 'Preview', close: 'Close',
     not_preview: 'This type does not preview here — download it.', ver: 'Version', saved_at: 'Saved from',
     back: 'Back', options: 'Options', player: 'Player', close_player: 'Close player',
     seek: 'Playback position', speed: 'Playback speed', back15: '15 seconds back',
     fwd15: '15 seconds forward', minus15: '-15 s', plus15: '+15 s', other_files: 'Files',
     a11y_file: (title, type, size) => '{title}, {type}, {size}'.replace("{title}", title).replace("{type}", type).replace("{size}", size),
     title_home: 'Khazna', title_search: 'Search — Khazna', title_settings: 'Settings — Khazna',
-    a11y_row: 'File',
+    a11y_row: 'File', books_n: 'books', books_1: 'book', my_books: 'My books', my_projects: 'My projects',
+    books_here: 'Books in this project', s_cover: 'Cover', s_audio: 'Audio', s_epub: 'Book (EPUB)',
+    s_pdf: 'PDF', s_images: 'Images', s_data: 'Data', s_pages: 'Pages', s_video: 'Video',
+    s_archive: 'Archive', s_other: 'Other',
   },
   fr: {
     app: 'Khazna', tagline: 'Tous mes fichiers au même endroit', projects: 'Projets',
     search_all: 'Rechercher dans tous les fichiers…', search_in: 'Rechercher dans ce projet…',
     search_hint: 'Tapez un mot pour chercher partout', files: 'fichiers', total: 'Taille',
-    updated: 'Mis à jour', projects_n: 'projets', all: 'Tout', audio: 'Audio', image: 'Images',
+    updated: 'Mis à jour', projects_n: 'projets', projects_1: 'projet', all: 'Tout', audio: 'Audio', image: 'Images',
     book: 'Livres', data: 'Données', page: 'Pages', other: 'Autres', open: 'Ouvrir', play: 'Lire',
     download: 'Télécharger', copy: 'Copier le lien', share: 'Partager', open_site: 'Ouvrir sur le site',
     copied: 'Lien copié.', downloaded: 'Enregistré dans Téléchargements.',
@@ -99,7 +105,7 @@ const STR = {
     big: 'Grand', refresh: 'Actualiser les index', clear_cache: 'Vider le cache', about: 'À propos',
     about_txt: 'Khazna lit les index de vos projets surge et les affiche au même endroit. L’application Android télécharge les fichiers directement sur le téléphone.',
     get_apk: 'Télécharger l’application Android', cache_cleared: 'Cache vidé.',
-    refreshed: 'Index actualisés.', index_of: 'index', files_n: 'fichiers', prev: 'Précédent',
+    refreshed: 'Index actualisés.', index_of: 'index', files_n: 'fichiers', files_1: 'fichier', prev: 'Précédent',
     next: 'Suivant', preview: 'Aperçu', close: 'Fermer',
     not_preview: 'Ce type ne s’affiche pas ici — téléchargez-le.', ver: 'Version',
     saved_at: 'Enregistré depuis', back: 'Retour', options: 'Options', player: 'Lecteur',
@@ -107,13 +113,17 @@ const STR = {
     back15: '15 secondes en arrière', fwd15: '15 secondes en avant', minus15: '-15 s', plus15: '+15 s',
     other_files: 'Fichiers', title_home: 'Khazna', title_search: 'Recherche — Khazna',
     a11y_file: (title, type, size) => '{title}, {type}, {size}'.replace("{title}", title).replace("{type}", type).replace("{size}", size),
-    title_settings: 'Réglages — Khazna', a11y_row: 'Fichier',
+    title_settings: 'Réglages — Khazna', a11y_row: 'Fichier', books_n: 'livres', books_1: 'livre', my_books: 'Mes livres',
+    my_projects: 'Mes projets', books_here: 'Livres de ce projet', s_cover: 'Couverture', s_audio: 'Audio',
+    s_epub: 'Livre (EPUB)', s_pdf: 'PDF', s_images: 'Images', s_data: 'Données', s_pages: 'Pages',
+    s_video: 'Vidéo', s_archive: 'Archive', s_other: 'Autres',
   }
 };
 
 const LANGS = ['ar', 'en', 'fr'];
 const LANG = () => (LANGS.indexOf(state.prefs.lang) >= 0 ? state.prefs.lang : 'ar');
 const t = k => (STR[LANG()] || STR.ar)[k] || k;
+const pl = (n, k) => { const one = (STR[LANG()] || STR.ar)[k.replace(/_n$/, '_1')]; return n === 1 && one ? one : t(k); };
 
 /* ---------------- formatting ---------------- */
 function bytes(n) {
@@ -260,6 +270,10 @@ function go(hash, replace) {
 }
 function parseRoute() {
   const h = location.hash.replace(/^#/, '') || '/';
+  if (h.startsWith('/b/')) {
+    const parts = h.slice(3).split('?')[0].split('/');
+    return { name: 'project', id: decodeURIComponent(parts[0] || ''), book: decodeURIComponent(parts[1] || '') };
+  }
   if (h.startsWith('/p/')) return { name: 'project', id: decodeURIComponent(h.slice(3).split('?')[0]) };
   if (h === '/settings' || h.startsWith('/settings?')) return { name: 'settings' };
   if (h === '/s' || h.startsWith('/s?')) {
@@ -273,7 +287,7 @@ async function render() {
   state.route = parseRoute();
   const view = $('#view');
   if (state.route.name === 'home') return renderHome(view);
-  if (state.route.name === 'project') return renderProject(view, state.route.id);
+  if (state.route.name === 'project') return renderProject(view, state.route.id, state.route.book);
   if (state.route.name === 'search') return renderSearch(view, state.route.q);
   if (state.route.name === 'settings') return renderSettings(view);
 }
@@ -317,30 +331,25 @@ async function renderHome(view) {
     return;
   }
   const ps = state.projects.projects || [];
+  const books = [];
+  ps.forEach(p => (p.books || []).forEach(b => books.push({ p, b })));
+  // a project that holds books lives on the books shelf only
+  const projs = ps.filter(p => !(p.books || []).length);
   const nFiles = ps.reduce((a, p) => a + (p.count || 0), 0);
   const nBytes = ps.reduce((a, p) => a + (p.totalBytes || 0), 0);
   const cached = !navigator.onLine;
+
   body.innerHTML = `
     ${cached ? `<div class="offline-bar">${esc(t('offline'))} · ${fmtDate(new Date(state.projectsTs).toISOString())}</div>` : ''}
-    <div class="totals">
-      <div class="cell"><div class="k">${t('projects_n')}</div><div class="v num">${ps.length}</div></div>
-      <div class="cell"><div class="k">${t('files')}</div><div class="v num">${nFiles}</div></div>
-      <div class="cell"><div class="k">${t('total')}</div><div class="v num">${bytes(nBytes)}</div></div>
-    </div>
-    <div class="section-title">${t('projects')}<span class="count">${ps.length}</span></div>
-    <div class="projects">
-      ${ps.map(p => `
-        <button class="pcard" data-nav="#/p/${encodeURIComponent(p.id)}">
-          <span class="pcover">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ICON.folder}</span>
-          <span class="pmeta">
-            <h3>${esc(p.title)}</h3>
-            <span class="dom ltr">${esc(p.domain)}</span>
-            <span class="facts"><span><b class="num">${p.count || 0}</b> ${t('files_n')}</span><span class="num">${bytes(p.totalBytes)}</span><span class="num">${fmtDate(p.generatedAt)}</span></span>
-          </span>
-        </button>`).join('')}
-    </div>
-    ${ps.length ? '' : stateHTML('📂', t('empty_p'), '', '')}
+    <div class="slim"><span class="num">${books.length}</span> ${pl(books.length, 'books_n')} · <span class="num">${projs.length}</span> ${pl(projs.length, 'projects_n')} · <span class="num">${nFiles}</span> ${pl(nFiles, 'files_n')} · <span class="num">${bytes(nBytes)}</span></div>
+    ${books.length ? `<div class="section-title">${t('my_books')}<span class="count num">${books.length}</span></div>
+      <div class="shelf">${books.map(({ p, b }) => bookCard(p, b)).join('')}</div>` : ''}
+    <div class="section-title">${t('my_projects')}<span class="count num">${projs.length}</span></div>
+    <div class="shelf">${projs.map(p => projectCard(p)).join('')}</div>
+    ${projs.length ? '' : stateHTML('📂', t('empty_p'), '', '')}
   `;
+  $$('[data-book]', body).forEach(el => el.onclick = () => go('#/b/' + el.dataset.book));
+  $$('[data-proj]', body).forEach(el => el.onclick = () => go('#/p/' + el.dataset.proj));
   $('[data-refresh]')?.addEventListener('click', async (e) => {
     e.currentTarget.style.opacity = .4;
     await loadProjects(true);
@@ -348,11 +357,59 @@ async function renderHome(view) {
     toast(t('refreshed'));
     render();
   });
-  // warm the manifests in the background so search works immediately
   setTimeout(() => { ps.forEach(p => { if (!state.manifests[p.id]) loadManifest(p); }); }, 120);
 }
 
-async function renderProject(view, id) {
+function bookCard(p, b) {
+  return `<button class="card bookcard" data-book="${esc(p.id)}/${esc(b.id)}">
+    <span class="cover">
+      ${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nocover')">` : ''}
+      <span class="fallback"><span class="ft">${esc(b.title)}</span></span>
+    </span>
+    <span class="ct">${esc(b.title)}</span>
+    <span class="cm"><span class="num">${b.count}</span> ${pl(b.count, 'files_n')} · <span class="num">${bytes(b.bytes)}</span></span>
+  </button>`;
+}
+
+function projectCard(p) {
+  return `<button class="card projcard" data-proj="${esc(p.id)}">
+    <span class="cover wide">
+      ${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('nocover')">` : ''}
+      <span class="fallback"><span class="mark">✻</span><span class="ft">${esc(p.title)}</span></span>
+    </span>
+    <span class="ct">${esc(p.title)}</span>
+    <span class="cm"><span class="num">${p.count || 0}</span> ${pl(p.count || 0, 'files_n')} · <span class="num">${bytes(p.totalBytes)}</span></span>
+    <span class="cd ltr">${esc(p.domain)}</span>
+  </button>`;
+}
+
+/* kind = what the file *is*, finer than manifest type: cover / epub / pdf are their own shelves */
+function kindOf(f) {
+  const p = (f.path || '').toLowerCase();
+  if (f.type === 'image' && /(^|[\/_-])cover([._-]|$)/.test(p)) return 'cover';
+  if (f.mime === 'application/pdf' || p.endsWith('.pdf')) return 'pdf';
+  if (f.mime === 'application/epub+zip' || p.endsWith('.epub')) return 'epub';
+  return f.type || 'other';
+}
+
+const KIND_ORDER = ['cover', 'audio', 'epub', 'pdf', 'image', 'data', 'page', 'video', 'archive', 'other'];
+const KIND_ICON = { cover: 'image', epub: 'book', pdf: 'book', archive: 'other', video: 'other' };
+const KIND_LABEL = { cover: 's_cover', audio: 's_audio', epub: 's_epub', pdf: 's_pdf', image: 's_images', data: 's_data', page: 's_pages', video: 's_video', archive: 's_archive', other: 's_other' };
+
+function sectionsOf(files) {
+  const map = new Map();
+  files.forEach(f => {
+    const k = kindOf(f);
+    if (!map.has(k)) map.set(k, []);
+    map.get(k).push(f);
+  });
+  return KIND_ORDER.filter(k => map.has(k)).map(k => {
+    const list = map.get(k).slice().sort((a, b) => COLL.compare(a.title, b.title));
+    return { kind: k, list, bytes: list.reduce((a, f) => a + f.size, 0) };
+  });
+}
+
+async function renderProject(view, id, bookId) {
   const project = (state.projects?.projects || []).find(p => p.id === id);
   if (!project) {
     if (!state.projects) { await loadProjects(false); return render(); }
@@ -360,17 +417,33 @@ async function renderProject(view, id) {
     wireNav(view);
     return;
   }
-  document.title = project.title + ' — ' + t('app');
-  view.innerHTML = bar(project.title,
-    `<span class="num">${project.count || 0}</span> ${t('files_n')} · <span class="num">${bytes(project.totalBytes)}</span>`,
-    '#/',
+  const book = bookId ? (project.books || []).find(b => b.id === bookId) : null;
+  const title = book ? book.title : project.title;
+  document.title = title + ' — ' + t('app');
+
+  const head = book
+    ? `<div class="hero">
+         <span class="herocover">${book.cover ? `<img src="${esc(book.cover)}" alt="">` : `<span class="fallback"><span class="ft">${esc(book.title)}</span></span>`}</span>
+         <span class="herotext">
+           <h2>${esc(book.title)}</h2>
+           ${book.subtitle ? `<p class="sub">${esc(book.subtitle)}</p>` : ''}
+           <p class="meta"><span class="num">${book.count}</span> ${pl(book.count, 'files_n')} · <span class="num">${bytes(book.bytes)}</span></p>
+         </span>
+       </div>`
+    : `<div class="hero compact">
+         <span class="herocover wide">${project.cover ? `<img src="${esc(project.cover)}" alt="">` : `<span class="fallback"><span class="mark">✻</span><span class="ft">${esc(project.title)}</span></span>`}</span>
+         <span class="herotext">
+           <h2>${esc(project.title)}</h2>
+           <p class="meta ltr">${esc(project.domain)}</p>
+           <p class="meta"><span class="num">${project.count || 0}</span> ${pl(project.count || 0, 'files_n')} · <span class="num">${bytes(project.totalBytes)}</span></p>
+         </span>
+       </div>`;
+
+  view.innerHTML = bar(project.title, book ? (book.subtitle || '') : '', '#/',
     `<button class="iconbtn" data-refresh aria-label="${esc(t('refresh'))}">${ICON.refresh}</button>`) +
-    `<main>${searchBox(t('search_in'), '', 'pq')}<div id="proj-body"><div class="skel" style="margin-top:16px"></div></div></main>`;
+    `<main>${head}${searchBox(t('search_in'), '', 'pq')}<div id="proj-body"><div class="skel" style="margin-top:16px"></div></div></main>`;
   wireNav(view);
-  wireSearch('pq', q => {
-    const list = filteredFiles(project, q);
-    paintFiles($('#proj-body'), project, list, q);
-  });
+  wireSearch('pq', q => paintCollection($('#proj-body'), project, book, q));
   $('[data-refresh]').onclick = async (e) => {
     e.currentTarget.style.opacity = .4;
     await loadManifest(project, true);
@@ -385,52 +458,46 @@ async function renderProject(view, id) {
     $('[data-retry]', body).onclick = async () => { await loadManifest(project, true); render(); };
     return;
   }
-  paintFiles(body, project, filteredFiles(project, ''), '');
+  paintCollection(body, project, book, '');
 }
 
-function filteredFiles(project, q) {
+function filesFor(project, book) {
   const m = state.manifests[project.id];
   if (!m) return [];
-  const type = state.filter[project.id] || 'all';
-  let list = m.files.filter(f => type === 'all' || f.type === type || (type === 'other' && !['audio', 'image', 'book', 'data', 'page'].includes(f.type)));
-  if (q) {
-    const nq = norm(q);
-    list = list.filter(f => norm(f.title + ' ' + f.path).includes(nq));
-  }
-  return list;
+  return book ? m.files.filter(f => f.path.startsWith(book.prefix)) : m.files;
 }
 
-function paintFiles(body, project, files, q) {
-  const m = state.manifests[project.id];
-  if (!m) return;
-  const counts = { all: m.files.length };
-  m.files.forEach(f => { counts[f.type] = (counts[f.type] || 0) + 1; });
-  const otherCount = m.files.filter(f => !['audio', 'image', 'book', 'data', 'page'].includes(f.type)).length;
-  const chips = [['all', t('all'), counts.all], ['audio', t('audio'), counts.audio || 0], ['image', t('image'), counts.image || 0],
-    ['book', t('book'), counts.book || 0], ['data', t('data'), counts.data || 0], ['page', t('page'), counts.page || 0],
-    ['other', t('other'), otherCount]];
-  const active = state.filter[project.id] || 'all';
-
-  if (!files.length) {
-    body.innerHTML = `
-      <div class="chips">${chips.map(([k, lab, n]) => `<button class="chip" data-filter="${k}" aria-pressed="${k === active}">${lab}&nbsp;<span class="n num">${n}</span></button>`).join('')}</div>
-      ${stateHTML(q ? '🔍' : '📂', q ? t('empty_s') : t('empty_p'), q ? q : project.domain,
-        q ? `<button class="btn ghost" data-clearq>${t('clear')}</button>` : '')}`;
-  } else {
-    const groups = grouped(files);
-    body.innerHTML = `
-      <div class="chips">${chips.map(([k, lab, n]) => `<button class="chip" data-filter="${k}" aria-pressed="${k === active}">${lab}&nbsp;<span class="n num">${n}</span></button>`).join('')}</div>
-      ${groups.map((g, gi) => `
-        <details class="group" ${gi < 3 || groups.length <= 3 ? 'open' : ''}>
-          <summary><span class="caret">▸</span>${esc(g.name)}<span class="gcount num">${g.list.length} · ${bytes(g.list.reduce((a, f) => a + f.size, 0))}</span></summary>
-          <div class="files">${g.list.map(f => rowHTML(project, f)).join('')}</div>
-        </details>`).join('')}`;
+function paintCollection(body, project, book, q) {
+  const all = filesFor(project, book);
+  const head = book ? '' : (project.books || []).length
+    ? `<div class="section-title">${t('books_here')}<span class="count num">${project.books.length}</span></div>
+       <div class="shelf small">${project.books.map(b => bookCard(project, b)).join('')}</div>` : '';
+  let files = all;
+  if (q) {
+    const nq = norm(q);
+    files = files.filter(f => norm(f.title + ' ' + f.path).includes(nq));
   }
-  $$('[data-filter]', body).forEach(b => b.onclick = () => {
-    state.filter[project.id] = b.dataset.filter;
-    paintFiles(body, project, filteredFiles(project, q), q);
+  const secs = sectionsOf(files);
+  if (!secs.length) {
+    body.innerHTML = head + stateHTML(q ? '🔍' : '📂', q ? t('empty_s') : t('empty_p'), q || '', q ? `<button class="btn ghost" data-clearq>${t('clear')}</button>` : '');
+  } else {
+    body.innerHTML = head + secs.map(s => `
+      <section class="block" data-kind="${s.kind}">
+        <header class="bhead">
+          <span class="ftile ${KIND_ICON[s.kind] || s.kind}">${ICON[KIND_ICON[s.kind] || s.kind] || ICON.other}</span>
+          <span class="bt">${t(KIND_LABEL[s.kind] || 's_other')}</span>
+          <span class="bn num">${s.list.length} · ${bytes(s.bytes)}</span>
+        </header>
+        ${s.kind === 'cover' ? `<div class="coverstrip">${s.list.map(f => `<button class="cimg" data-path="${esc(f.path)}"><img src="${esc(urlOf(project, f))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
+        <div class="files">${s.list.map(f => rowHTML(project, f)).join('')}</div>
+      </section>`).join('');
+  }
+  if (head) $$('[data-book]', body).forEach(el => el.onclick = () => go('#/b/' + el.dataset.book));
+  $('[data-clearq]', body)?.addEventListener('click', () => { const i = $('#pq'); if (i) i.value = ''; paintCollection(body, project, book, ''); });
+  $$('.cimg', body).forEach(el => el.onclick = () => {
+    const f = (state.manifests[project.id]?.files || []).find(x => x.path === el.dataset.path);
+    if (f) openViewer(project, [f], 0);
   });
-  $('[data-clearq]', body)?.addEventListener('click', () => { $('#pq').value = ''; paintFiles(body, project, filteredFiles(project, ''), ''); });
   wireRows(body, project);
 }
 

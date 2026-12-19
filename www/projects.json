@@ -1,19 +1,7 @@
 {
- "v": 1,
- "generatedAt": "2026-12-19T16:10:57Z",
+ "v": 2,
+ "generatedAt": "2026-12-19T16:49:02Z",
  "projects": [
-  {
-   "id": "raff-sawt",
-   "title": "مكتبة الصوت",
-   "domain": "raff-sawt.surge.sh",
-   "baseUrl": "https://raff-sawt.surge.sh/",
-   "manifest": "https://raff-sawt.surge.sh/_manifest.json",
-   "mirror": "manifests/raff-sawt.json",
-   "cover": null,
-   "count": 12,
-   "totalBytes": 140788144,
-   "generatedAt": "2026-12-19T16:10:01Z"
-  },
   {
    "id": "raff-books",
    "title": "مكتبة الكتب",
@@ -24,7 +12,50 @@
    "cover": "https://raff-books.surge.sh/books/alam1347-j1/cover.jpg",
    "count": 35,
    "totalBytes": 238430725,
-   "generatedAt": "2026-12-19T16:10:01Z"
+   "generatedAt": "2026-12-19T16:10:01Z",
+   "books": [
+    {
+     "id": "alam1347-j1",
+     "title": "العام الذي بدّل العالم — الجزء الأول",
+     "subtitle": "الطاعون 1347–1349",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books.surge.sh/books/alam1347-j1/cover.jpg",
+     "prefix": "books/alam1347-j1/",
+     "count": 33,
+     "bytes": 236591707,
+     "kinds": {
+      "data": 2,
+      "image": 16,
+      "audio": 15
+     }
+    },
+    {
+     "id": "tariq-aldhahab-1",
+     "title": "طريق الذهب — الجزء الأول",
+     "subtitle": "المقدمة والفصول من 1 إلى 3",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books.surge.sh/books/tariq-aldhahab-1/cover.jpg",
+     "prefix": "books/tariq-aldhahab-1/",
+     "count": 1,
+     "bytes": 1838112,
+     "kinds": {
+      "image": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "raff-sawt",
+   "title": "مكتبة الصوت",
+   "domain": "raff-sawt.surge.sh",
+   "baseUrl": "https://raff-sawt.surge.sh/",
+   "manifest": "https://raff-sawt.surge.sh/_manifest.json",
+   "mirror": "manifests/raff-sawt.json",
+   "cover": null,
+   "count": 12,
+   "totalBytes": 140788144,
+   "generatedAt": "2026-12-19T16:10:01Z",
+   "books": []
   }
  ]
 }
