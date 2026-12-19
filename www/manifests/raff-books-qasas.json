@@ -4,13 +4,13 @@
  "title": "مكتبة الكتب — قصص",
  "domain": "raff-books-qasas.surge.sh",
  "baseUrl": "https://raff-books-qasas.surge.sh/",
- "generatedAt": "2026-12-19T17:12:42Z",
- "count": 19,
- "totalBytes": 40596263,
+ "generatedAt": "2026-12-19T17:35:43Z",
+ "count": 21,
+ "totalBytes": 63298747,
  "files": [
   {
    "path": "books/catalog.json",
-   "size": 540,
+   "size": 806,
    "type": "data",
    "mime": "application/json",
    "title": "Catalog",
@@ -21,16 +21,16 @@
    "size": 13209697,
    "type": "epub",
    "mime": "application/epub+zip",
-   "title": "نافذة الحاج عمر — EPUB",
-   "group": "نافذة الحاج عمر"
+   "title": "3: نافذة الحاج عمر — EPUB",
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/nafidha/book.pdf",
    "size": 3130843,
    "type": "pdf",
    "mime": "application/pdf",
-   "title": "نافذة الحاج عمر — PDF",
-   "group": "نافذة الحاج عمر"
+   "title": "3: نافذة الحاج عمر — PDF",
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/nafidha/cover.jpg",
@@ -38,7 +38,16 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "الغلاف",
-   "group": "نافذة الحاج عمر"
+   "group": "3: نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/aud/nafidha.mp3",
+   "size": 10604685,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "3: نافذة الحاج عمر — الصوت",
+   "group": "3: نافذة الحاج عمر",
+   "dur": 1767.36
   },
   {
    "path": "books/nafidha/images/s1.jpg",
@@ -46,7 +55,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S1",
-   "group": "نافذة الحاج عمر"
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/nafidha/images/s2.jpg",
@@ -54,7 +63,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S2",
-   "group": "نافذة الحاج عمر"
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/nafidha/images/s3.jpg",
@@ -62,7 +71,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S3",
-   "group": "نافذة الحاج عمر"
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/nafidha/images/s4.jpg",
@@ -70,7 +79,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S4",
-   "group": "نافذة الحاج عمر"
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/nafidha/images/s5.jpg",
@@ -78,7 +87,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S5",
-   "group": "نافذة الحاج عمر"
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/nafidha/images/s6.jpg",
@@ -86,23 +95,23 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S6",
-   "group": "نافذة الحاج عمر"
+   "group": "3: نافذة الحاج عمر"
   },
   {
    "path": "books/sunduq/book.epub",
    "size": 14990433,
    "type": "epub",
    "mime": "application/epub+zip",
-   "title": "صندوق الجد — EPUB",
-   "group": "صندوق الجد"
+   "title": "2: صندوق الجد — EPUB",
+   "group": "2: صندوق الجد"
   },
   {
    "path": "books/sunduq/book.pdf",
    "size": 3459072,
    "type": "pdf",
    "mime": "application/pdf",
-   "title": "صندوق الجد — PDF",
-   "group": "صندوق الجد"
+   "title": "2: صندوق الجد — PDF",
+   "group": "2: صندوق الجد"
   },
   {
    "path": "books/sunduq/cover.jpg",
@@ -110,7 +119,16 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "الغلاف",
-   "group": "صندوق الجد"
+   "group": "2: صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/aud/sunduq.mp3",
+   "size": 12097533,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "2: صندوق الجد — الصوت",
+   "group": "2: صندوق الجد",
+   "dur": 2016.16
   },
   {
    "path": "books/sunduq/images/s1.jpg",
@@ -118,7 +136,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S1",
-   "group": "صندوق الجد"
+   "group": "2: صندوق الجد"
   },
   {
    "path": "books/sunduq/images/s2.jpg",
@@ -126,7 +144,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S2",
-   "group": "صندوق الجد"
+   "group": "2: صندوق الجد"
   },
   {
    "path": "books/sunduq/images/s3.jpg",
@@ -134,7 +152,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S3",
-   "group": "صندوق الجد"
+   "group": "2: صندوق الجد"
   },
   {
    "path": "books/sunduq/images/s4.jpg",
@@ -142,7 +160,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S4",
-   "group": "صندوق الجد"
+   "group": "2: صندوق الجد"
   },
   {
    "path": "books/sunduq/images/s5.jpg",
@@ -150,7 +168,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S5",
-   "group": "صندوق الجد"
+   "group": "2: صندوق الجد"
   },
   {
    "path": "books/sunduq/images/s6.jpg",
@@ -158,7 +176,7 @@
    "type": "image",
    "mime": "image/jpeg",
    "title": "S6",
-   "group": "صندوق الجد"
+   "group": "2: صندوق الجد"
   }
  ]
 }

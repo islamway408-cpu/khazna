@@ -2,7 +2,7 @@
    Indexes: network-first (fresh counts when online, last copy when not).
    Shell assets: stale-while-revalidate (instant start, updated in the background).
    Media: never touched, the browser fetches it directly. */
-const V = 'khazna-v6';
+const V = 'khazna-v7';
 const SHELL = [
   './', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest',
   'fonts/cairo-400-ar.woff2', 'fonts/cairo-400-lat.woff2',
@@ -25,6 +25,20 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;   // media and fonts on other hosts: pass through
+
+  // a navigation that cannot reach the network still gets the shell, never a blank page
+  if (req.mode === 'navigate') {
+    e.respondWith(
+      fetch(req).then(r => {
+        const copy = r.clone();
+        caches.open(V).then(c => c.put(req, copy));
+        return r;
+      }).catch(() => caches.match(req)
+        .then(hit => hit || caches.match('index.html'))
+        .then(hit => hit || caches.match('./')))
+    );
+    return;
+  }
 
   const isIndex = /(projects\.json|_manifest\.json|\/manifests\/)/.test(url.pathname);
 

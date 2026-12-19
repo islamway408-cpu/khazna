@@ -1,6 +1,6 @@
 {
  "v": 2,
- "generatedAt": "2026-12-19T17:13:40Z",
+ "generatedAt": "2026-12-19T17:36:06Z",
  "projects": [
   {
    "id": "raff-books",
@@ -30,7 +30,9 @@
       "image": 16,
       "audio": 15
      },
-     "missing": []
+     "missing": [],
+     "series": null,
+     "order": null
     }
    ]
   },
@@ -62,7 +64,9 @@
       "epub": 1,
       "pdf": 1
      },
-     "missing": []
+     "missing": [],
+     "series": null,
+     "order": null
     }
    ]
   },
@@ -75,12 +79,12 @@
    "mirror": "manifests/raff-books-sutuh.json",
    "cover": "https://raff-books-sutuh.surge.sh/books/sutuh-1/cover.jpg",
    "count": 13,
-   "totalBytes": 22158248,
-   "generatedAt": "2026-12-19T17:12:42Z",
+   "totalBytes": 22158274,
+   "generatedAt": "2026-12-19T17:35:43Z",
    "books": [
     {
      "id": "sutuh-1",
-     "title": "سطح النجوم — الكتاب الأول",
+     "title": "1: سطح النجوم",
      "subtitle": "",
      "author": "يوسف البوخاري",
      "cover": "https://raff-books-sutuh.surge.sh/books/sutuh-1/cover.jpg",
@@ -93,7 +97,9 @@
       "image": 9,
       "audio": 1
      },
-     "missing": []
+     "missing": [],
+     "series": "سطح النجوم",
+     "order": 1
     }
    ]
   },
@@ -125,7 +131,9 @@
       "archive": 1,
       "audio": 12
      },
-     "missing": []
+     "missing": [],
+     "series": null,
+     "order": null
     }
    ]
   },
@@ -137,45 +145,47 @@
    "manifest": "https://raff-books-qasas.surge.sh/_manifest.json",
    "mirror": "manifests/raff-books-qasas.json",
    "cover": "https://raff-books-qasas.surge.sh/books/nafidha/cover.jpg",
-   "count": 19,
-   "totalBytes": 40596263,
-   "generatedAt": "2026-12-19T17:12:42Z",
+   "count": 21,
+   "totalBytes": 63298747,
+   "generatedAt": "2026-12-19T17:35:43Z",
    "books": [
     {
      "id": "nafidha",
-     "title": "نافذة الحاج عمر",
+     "title": "3: نافذة الحاج عمر",
      "subtitle": "",
      "author": "يوسف البوخاري",
      "cover": "https://raff-books-qasas.surge.sh/books/nafidha/cover.jpg",
      "prefix": "books/nafidha/",
-     "count": 9,
-     "bytes": 19091406,
+     "count": 10,
+     "bytes": 29696091,
      "kinds": {
       "epub": 1,
       "pdf": 1,
-      "image": 7
+      "image": 7,
+      "audio": 1
      },
-     "missing": [
-      "audio"
-     ]
+     "missing": [],
+     "series": "سطح النجوم",
+     "order": 3
     },
     {
      "id": "sunduq",
-     "title": "صندوق الجد",
+     "title": "2: صندوق الجد",
      "subtitle": "",
      "author": "يوسف البوخاري",
      "cover": "https://raff-books-qasas.surge.sh/books/sunduq/cover.jpg",
      "prefix": "books/sunduq/",
-     "count": 9,
-     "bytes": 21504317,
+     "count": 10,
+     "bytes": 33601850,
      "kinds": {
       "epub": 1,
       "pdf": 1,
-      "image": 7
+      "image": 7,
+      "audio": 1
      },
-     "missing": [
-      "audio"
-     ]
+     "missing": [],
+     "series": "سطح النجوم",
+     "order": 2
     }
    ]
   },

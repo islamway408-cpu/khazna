@@ -3,7 +3,7 @@
    No framework, no build step. */
 'use strict';
 
-const VERSION = '1.0.4';
+const VERSION = '1.0.5';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const COLL = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' });
@@ -286,13 +286,44 @@ function parseRoute() {
   return { name: 'home' };
 }
 
+/* ---------------- boot shell ----------------
+   The page must never be blank: a loader paints before app.js arrives, and if
+   the app cannot render we say so with a retry instead of leaving white space. */
+let bootTimer = null;
+function hideBoot() {
+  const b = $('#boot');
+  if (bootTimer) { clearTimeout(bootTimer); bootTimer = null; }
+  if (!b || b.classList.contains('off')) return;
+  b.classList.add('off');
+  setTimeout(() => { if (b.parentNode) b.remove(); }, 280);
+}
+function bootFail(err) {
+  const b = $('#boot');
+  if (!b) { location.reload(); return; }
+  const v = $('#view');
+  if (v && v.children.length) return;   // the app is up; do not cover it
+  b.classList.remove('off');
+  b.classList.add('failed');
+  const t = $('.bt', b), btn = $('#boot-retry');
+  if (t) t.textContent = 'تعذر التحميل';
+  if (btn) { btn.hidden = false; btn.onclick = () => location.reload(); }
+  console.error('[khazna]', err);
+}
+
 async function render() {
   state.route = parseRoute();
   const view = $('#view');
-  if (state.route.name === 'home') return renderHome(view);
-  if (state.route.name === 'project') return renderProject(view, state.route.id, state.route.book);
-  if (state.route.name === 'search') return renderSearch(view, state.route.q);
-  if (state.route.name === 'settings') return renderSettings(view);
+  let job;
+  if (state.route.name === 'home') job = renderHome(view);
+  else if (state.route.name === 'project') job = renderProject(view, state.route.id, state.route.book);
+  else if (state.route.name === 'search') job = renderSearch(view, state.route.q);
+  else job = renderSettings(view);
+  try {
+    await job;
+    hideBoot();
+  } catch (e) {
+    bootFail(e);
+  }
 }
 
 /* ---------------- views ---------------- */
@@ -335,7 +366,18 @@ async function renderHome(view) {
   }
   const ps = state.projects.projects || [];
   const books = [];
-  ps.forEach(p => (p.books || []).forEach(b => books.push({ p, b })));
+  ps.forEach((p, pi) => (p.books || []).forEach((b, bi) => books.push({ p, b, pi, bi })));
+  // a series (سطح النجوم 1·2·3) stays together, in order, whatever project each book lives in
+  books.sort((x, y) => {
+    const sx = x.b.series ? 0 : 1, sy = y.b.series ? 0 : 1;
+    if (sx !== sy) return sx - sy;
+    if (sx === 0) {
+      const c = String(x.b.series).localeCompare(String(y.b.series), 'ar');
+      if (c) return c;
+      return (x.b.order || 0) - (y.b.order || 0);
+    }
+    return x.pi - y.pi || x.bi - y.bi;
+  });
   // a project that holds books lives on the books shelf only
   const projs = ps.filter(p => !(p.books || []).length);
   const nFiles = ps.reduce((a, p) => a + (p.count || 0), 0);
@@ -932,6 +974,20 @@ async function boot() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { hideSheet(); $('#viewer').classList.remove('on'); }
   });
+  window.addEventListener('error', e => bootFail(e.error || e.message));
+  window.addEventListener('unhandledrejection', e => bootFail(e.reason));
+  // coming back from the background or the bfcache: repaint instead of an empty page
+  window.addEventListener('pageshow', e => { if (e.persisted) render(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      const v = $('#view');
+      if (!v || !v.children.length) render();
+    }
+  });
+  bootTimer = setTimeout(() => {
+    const v = $('#view');
+    if (!v || !v.children.length) bootFail(new Error('render timeout'));
+  }, 8000);
   render();
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
