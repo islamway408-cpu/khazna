@@ -1,0 +1,164 @@
+{
+ "v": 1,
+ "id": "raff-books-qasas",
+ "title": "مكتبة الكتب — قصص",
+ "domain": "raff-books-qasas.surge.sh",
+ "baseUrl": "https://raff-books-qasas.surge.sh/",
+ "generatedAt": "2026-12-19T17:12:42Z",
+ "count": 19,
+ "totalBytes": 40596263,
+ "files": [
+  {
+   "path": "books/catalog.json",
+   "size": 540,
+   "type": "data",
+   "mime": "application/json",
+   "title": "Catalog",
+   "group": "مكتبة الكتب — قصص"
+  },
+  {
+   "path": "books/nafidha/book.epub",
+   "size": 13209697,
+   "type": "epub",
+   "mime": "application/epub+zip",
+   "title": "نافذة الحاج عمر — EPUB",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/book.pdf",
+   "size": 3130843,
+   "type": "pdf",
+   "mime": "application/pdf",
+   "title": "نافذة الحاج عمر — PDF",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/cover.jpg",
+   "size": 382123,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "الغلاف",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/images/s1.jpg",
+   "size": 238068,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S1",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/images/s2.jpg",
+   "size": 456228,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S2",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/images/s3.jpg",
+   "size": 483531,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S3",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/images/s4.jpg",
+   "size": 331684,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S4",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/images/s5.jpg",
+   "size": 483891,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S5",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/nafidha/images/s6.jpg",
+   "size": 375341,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S6",
+   "group": "نافذة الحاج عمر"
+  },
+  {
+   "path": "books/sunduq/book.epub",
+   "size": 14990433,
+   "type": "epub",
+   "mime": "application/epub+zip",
+   "title": "صندوق الجد — EPUB",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/book.pdf",
+   "size": 3459072,
+   "type": "pdf",
+   "mime": "application/pdf",
+   "title": "صندوق الجد — PDF",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/cover.jpg",
+   "size": 365239,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "الغلاف",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/images/s1.jpg",
+   "size": 433754,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S1",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/images/s2.jpg",
+   "size": 493145,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S2",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/images/s3.jpg",
+   "size": 406009,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S3",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/images/s4.jpg",
+   "size": 448225,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S4",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/images/s5.jpg",
+   "size": 371429,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S5",
+   "group": "صندوق الجد"
+  },
+  {
+   "path": "books/sunduq/images/s6.jpg",
+   "size": 537011,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S6",
+   "group": "صندوق الجد"
+  }
+ ]
+}

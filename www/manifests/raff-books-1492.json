@@ -1,0 +1,278 @@
+{
+ "v": 1,
+ "id": "raff-books-1492",
+ "title": "مكتبة الكتب — 1492",
+ "domain": "raff-books-1492.surge.sh",
+ "baseUrl": "https://raff-books-1492.surge.sh/",
+ "generatedAt": "2026-12-19T17:12:42Z",
+ "count": 30,
+ "totalBytes": 339871750,
+ "files": [
+  {
+   "path": "books/catalog.json",
+   "size": 653,
+   "type": "data",
+   "mime": "application/json",
+   "title": "Catalog",
+   "group": "مكتبة الكتب — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/book.json",
+   "size": 473585,
+   "type": "data",
+   "mime": "application/json",
+   "title": "نص الكتاب والتوقيت",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/cover-print.jpg",
+   "size": 787516,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "غلاف إضافي",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/cover.jpg",
+   "size": 158635,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "الغلاف",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/timings.json",
+   "size": 662415,
+   "type": "data",
+   "mime": "application/json",
+   "title": "التوقيتات",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-0.mp3",
+   "size": 24917725,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 0 — المقدمة: رجلان وقّعا عن ملكٍ غائب",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 1038.18,
+   "sec": 0
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-1.mp3",
+   "size": 25436204,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 1 — الفصل الأول: عالم على حافّة",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 1059.78,
+   "sec": 1
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-10.mp3",
+   "size": 23211825,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 10 — الفصل العاشر: الحساب",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 967.1,
+   "sec": 10
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-11.mp3",
+   "size": 22898355,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 11 — الفصل الحادي عشر: ما عرفناه بعد خمسة قرون",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 954.02,
+   "sec": 11
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-12.mp3",
+   "size": 22749771,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 12 — الفصل الثاني عشر: الفكرة الأعمق",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 947.84,
+   "sec": 12
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-2.mp3",
+   "size": 25248749,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 2 — الفصل الثاني: الحرب الأخيرة",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 1051.96,
+   "sec": 2
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-3.mp3",
+   "size": 23910235,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 3 — الفصل الثالث: الورقة التي نُسيت",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 996.2,
+   "sec": 3
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-4.mp3",
+   "size": 25745911,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 4 — الفصل الرابع: المرسوم",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 1072.68,
+   "sec": 4
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-5.mp3",
+   "size": 25010512,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 5 — الفصل الخامس: الطريق",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 1042.04,
+   "sec": 5
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-6.mp3",
+   "size": 23500217,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 6 — الفصل السادس: عقد في معسكر",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 979.12,
+   "sec": 6
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-7.mp3",
+   "size": 23652563,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 7 — الفصل السابع: ثلاث سفن",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 985.46,
+   "sec": 7
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-8.mp3",
+   "size": 23090826,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 8 — الفصل الثامن: الثاني عشر من أكتوبر",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 962.04,
+   "sec": 8
+  },
+  {
+   "path": "books/alam1492-j2/aud/alam1492-j2/section-9.mp3",
+   "size": 23623097,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "المقطع 9 — الفصل التاسع: أسبوع في غرناطة",
+   "group": "العام الذي بدّل العالم — 1492",
+   "dur": 984.22,
+   "sec": 9
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-000.jpg",
+   "size": 688795,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 000",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-001.jpg",
+   "size": 814072,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 001",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-002.jpg",
+   "size": 964911,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 002",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-003.jpg",
+   "size": 904198,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 003",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-004.jpg",
+   "size": 824898,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 004",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-005.jpg",
+   "size": 817570,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 005",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-006.jpg",
+   "size": 828310,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 006",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-007.jpg",
+   "size": 984063,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 007",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-008.jpg",
+   "size": 795092,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 008",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/images/plate-009.jpg",
+   "size": 947391,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "Plate 009",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/text/alam1492-j2.epub",
+   "size": 6754619,
+   "type": "epub",
+   "mime": "application/epub+zip",
+   "title": "العام الذي بدّل العالم — 1492 — EPUB",
+   "group": "العام الذي بدّل العالم — 1492"
+  },
+  {
+   "path": "books/alam1492-j2/text/alam1492-j2.pdf",
+   "size": 9469037,
+   "type": "pdf",
+   "mime": "application/pdf",
+   "title": "العام الذي بدّل العالم — 1492 — PDF",
+   "group": "العام الذي بدّل العالم — 1492"
+  }
+ ]
+}

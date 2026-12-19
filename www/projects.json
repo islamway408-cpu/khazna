@@ -1,6 +1,6 @@
 {
  "v": 2,
- "generatedAt": "2026-12-19T16:49:02Z",
+ "generatedAt": "2026-12-19T17:13:40Z",
  "projects": [
   {
    "id": "raff-books",
@@ -10,9 +10,9 @@
    "manifest": "https://raff-books.surge.sh/_manifest.json",
    "mirror": "manifests/raff-books.json",
    "cover": "https://raff-books.surge.sh/books/alam1347-j1/cover.jpg",
-   "count": 35,
-   "totalBytes": 238430725,
-   "generatedAt": "2026-12-19T16:10:01Z",
+   "count": 37,
+   "totalBytes": 254117488,
+   "generatedAt": "2026-12-19T17:12:42Z",
    "books": [
     {
      "id": "alam1347-j1",
@@ -21,26 +21,161 @@
      "author": "يوسف البوخاري",
      "cover": "https://raff-books.surge.sh/books/alam1347-j1/cover.jpg",
      "prefix": "books/alam1347-j1/",
-     "count": 33,
-     "bytes": 236591707,
+     "count": 35,
+     "bytes": 252278792,
      "kinds": {
+      "epub": 1,
       "data": 2,
+      "pdf": 1,
       "image": 16,
       "audio": 15
-     }
+     },
+     "missing": []
+    }
+   ]
+  },
+  {
+   "id": "raff-books-1492",
+   "title": "مكتبة الكتب — 1492",
+   "domain": "raff-books-1492.surge.sh",
+   "baseUrl": "https://raff-books-1492.surge.sh/",
+   "manifest": "https://raff-books-1492.surge.sh/_manifest.json",
+   "mirror": "manifests/raff-books-1492.json",
+   "cover": "https://raff-books-1492.surge.sh/books/alam1492-j2/cover-print.jpg",
+   "count": 30,
+   "totalBytes": 339871750,
+   "generatedAt": "2026-12-19T17:12:42Z",
+   "books": [
+    {
+     "id": "alam1492-j2",
+     "title": "العام الذي بدّل العالم — 1492",
+     "subtitle": "أعوام بدّلت العالم — الجزء الثاني",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books-1492.surge.sh/books/alam1492-j2/cover.jpg",
+     "prefix": "books/alam1492-j2/",
+     "count": 29,
+     "bytes": 339871097,
+     "kinds": {
+      "data": 2,
+      "image": 12,
+      "audio": 13,
+      "epub": 1,
+      "pdf": 1
+     },
+     "missing": []
+    }
+   ]
+  },
+  {
+   "id": "raff-books-sutuh",
+   "title": "مكتبة الكتب — سطح النجوم",
+   "domain": "raff-books-sutuh.surge.sh",
+   "baseUrl": "https://raff-books-sutuh.surge.sh/",
+   "manifest": "https://raff-books-sutuh.surge.sh/_manifest.json",
+   "mirror": "manifests/raff-books-sutuh.json",
+   "cover": "https://raff-books-sutuh.surge.sh/books/sutuh-1/cover.jpg",
+   "count": 13,
+   "totalBytes": 22158248,
+   "generatedAt": "2026-12-19T17:12:42Z",
+   "books": [
+    {
+     "id": "sutuh-1",
+     "title": "سطح النجوم — الكتاب الأول",
+     "subtitle": "",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books-sutuh.surge.sh/books/sutuh-1/cover.jpg",
+     "prefix": "books/sutuh-1/",
+     "count": 12,
+     "bytes": 22157830,
+     "kinds": {
+      "epub": 1,
+      "pdf": 1,
+      "image": 9,
+      "audio": 1
+     },
+     "missing": []
+    }
+   ]
+  },
+  {
+   "id": "raff-books-tariq",
+   "title": "مكتبة الكتب — طريق الذهب",
+   "domain": "raff-books-tariq.surge.sh",
+   "baseUrl": "https://raff-books-tariq.surge.sh/",
+   "manifest": "https://raff-books-tariq.surge.sh/_manifest.json",
+   "mirror": "manifests/raff-books-tariq.json",
+   "cover": "https://raff-books-tariq.surge.sh/books/tariq/cover-part2.jpg",
+   "count": 19,
+   "totalBytes": 187224596,
+   "generatedAt": "2026-12-19T17:12:42Z",
+   "books": [
+    {
+     "id": "tariq",
+     "title": "طريق الذهب",
+     "subtitle": "عشر حلقات — من سجلماسة إلى العودة",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books-tariq.surge.sh/books/tariq/cover.jpg",
+     "prefix": "books/tariq/",
+     "count": 18,
+     "bytes": 187223122,
+     "kinds": {
+      "epub": 1,
+      "pdf": 1,
+      "image": 3,
+      "archive": 1,
+      "audio": 12
+     },
+     "missing": []
+    }
+   ]
+  },
+  {
+   "id": "raff-books-qasas",
+   "title": "مكتبة الكتب — قصص",
+   "domain": "raff-books-qasas.surge.sh",
+   "baseUrl": "https://raff-books-qasas.surge.sh/",
+   "manifest": "https://raff-books-qasas.surge.sh/_manifest.json",
+   "mirror": "manifests/raff-books-qasas.json",
+   "cover": "https://raff-books-qasas.surge.sh/books/nafidha/cover.jpg",
+   "count": 19,
+   "totalBytes": 40596263,
+   "generatedAt": "2026-12-19T17:12:42Z",
+   "books": [
+    {
+     "id": "nafidha",
+     "title": "نافذة الحاج عمر",
+     "subtitle": "",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books-qasas.surge.sh/books/nafidha/cover.jpg",
+     "prefix": "books/nafidha/",
+     "count": 9,
+     "bytes": 19091406,
+     "kinds": {
+      "epub": 1,
+      "pdf": 1,
+      "image": 7
+     },
+     "missing": [
+      "audio"
+     ]
     },
     {
-     "id": "tariq-aldhahab-1",
-     "title": "طريق الذهب — الجزء الأول",
-     "subtitle": "المقدمة والفصول من 1 إلى 3",
+     "id": "sunduq",
+     "title": "صندوق الجد",
+     "subtitle": "",
      "author": "يوسف البوخاري",
-     "cover": "https://raff-books.surge.sh/books/tariq-aldhahab-1/cover.jpg",
-     "prefix": "books/tariq-aldhahab-1/",
-     "count": 1,
-     "bytes": 1838112,
+     "cover": "https://raff-books-qasas.surge.sh/books/sunduq/cover.jpg",
+     "prefix": "books/sunduq/",
+     "count": 9,
+     "bytes": 21504317,
      "kinds": {
-      "image": 1
-     }
+      "epub": 1,
+      "pdf": 1,
+      "image": 7
+     },
+     "missing": [
+      "audio"
+     ]
     }
    ]
   },

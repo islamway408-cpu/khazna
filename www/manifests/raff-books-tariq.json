@@ -1,0 +1,176 @@
+{
+ "v": 1,
+ "id": "raff-books-tariq",
+ "title": "مكتبة الكتب — طريق الذهب",
+ "domain": "raff-books-tariq.surge.sh",
+ "baseUrl": "https://raff-books-tariq.surge.sh/",
+ "generatedAt": "2026-12-19T17:12:42Z",
+ "count": 19,
+ "totalBytes": 187224596,
+ "files": [
+  {
+   "path": "books/catalog.json",
+   "size": 1474,
+   "type": "data",
+   "mime": "application/json",
+   "title": "Catalog",
+   "group": "مكتبة الكتب — طريق الذهب"
+  },
+  {
+   "path": "books/tariq/book.epub",
+   "size": 24114594,
+   "type": "epub",
+   "mime": "application/epub+zip",
+   "title": "طريق الذهب — EPUB",
+   "group": "طريق الذهب"
+  },
+  {
+   "path": "books/tariq/book.pdf",
+   "size": 3454513,
+   "type": "pdf",
+   "mime": "application/pdf",
+   "title": "طريق الذهب — PDF",
+   "group": "طريق الذهب"
+  },
+  {
+   "path": "books/tariq/cover-part2.jpg",
+   "size": 1992457,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "غلاف إضافي",
+   "group": "طريق الذهب"
+  },
+  {
+   "path": "books/tariq/cover-part3.jpg",
+   "size": 1992383,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "غلاف إضافي",
+   "group": "طريق الذهب"
+  },
+  {
+   "path": "books/tariq/cover.jpg",
+   "size": 1838112,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "الغلاف",
+   "group": "طريق الذهب"
+  },
+  {
+   "path": "books/tariq/text.zip",
+   "size": 56206,
+   "type": "archive",
+   "mime": "application/zip",
+   "title": "نصوص الحلقات العشر (ZIP)",
+   "group": "طريق الذهب"
+  },
+  {
+   "path": "books/tariq/aud/tariq-1.mp3",
+   "size": 16236976,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 1 — سجلماسة",
+   "group": "طريق الذهب",
+   "dur": 1623.63
+  },
+  {
+   "path": "books/tariq/aud/tariq-10.mp3",
+   "size": 12347082,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 10 — العودة",
+   "group": "طريق الذهب",
+   "dur": 1234.65
+  },
+  {
+   "path": "books/tariq/aud/tariq-2.mp3",
+   "size": 15287947,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 2 — تغازة",
+   "group": "طريق الذهب",
+   "dur": 1528.72
+  },
+  {
+   "path": "books/tariq/aud/tariq-3.mp3",
+   "size": 13752208,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 3 — الملح",
+   "group": "طريق الذهب",
+   "dur": 1375.16
+  },
+  {
+   "path": "books/tariq/aud/tariq-4.mp3",
+   "size": 13641710,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 4 — الليل دليل",
+   "group": "طريق الذهب",
+   "dur": 1364.11
+  },
+  {
+   "path": "books/tariq/aud/tariq-5.mp3",
+   "size": 14416241,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 5 — البير",
+   "group": "طريق الذهب",
+   "dur": 1441.55
+  },
+  {
+   "path": "books/tariq/aud/tariq-6.mp3",
+   "size": 13729221,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 6 — ولاتة",
+   "group": "طريق الذهب",
+   "dur": 1372.86
+  },
+  {
+   "path": "books/tariq/aud/tariq-7.mp3",
+   "size": 13108029,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 7 — الذهب",
+   "group": "طريق الذهب",
+   "dur": 1310.73
+  },
+  {
+   "path": "books/tariq/aud/tariq-8.mp3",
+   "size": 13111163,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 8 — تمبكتو",
+   "group": "طريق الذهب",
+   "dur": 1311.05
+  },
+  {
+   "path": "books/tariq/aud/tariq-9.mp3",
+   "size": 13760829,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 9 — النيجر",
+   "group": "طريق الذهب",
+   "dur": 1376.01
+  },
+  {
+   "path": "books/tariq/aud/tariq-intro.mp3",
+   "size": 1393729,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "إنترو السلسلة",
+   "group": "طريق الذهب",
+   "dur": 58.0
+  },
+  {
+   "path": "books/tariq/aud/tariq-music.mp3",
+   "size": 12989722,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "موسيقى السلسلة (27 دقيقة)",
+   "group": "طريق الذهب",
+   "dur": 1623.63
+  }
+ ]
+}

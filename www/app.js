@@ -3,7 +3,7 @@
    No framework, no build step. */
 'use strict';
 
-const VERSION = '1.0.3';
+const VERSION = '1.0.4';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const COLL = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' });
@@ -60,6 +60,7 @@ const STR = {
     title_settings: 'الإعدادات — خزانة', a11y_row: 'ملف', books_n: 'كتب', books_1: 'كتاب', my_books: 'كتبي',
     my_projects: 'مشاريعي', books_here: 'كتب هذا المشروع', s_cover: 'الغلاف', s_audio: 'الصوت',
     s_epub: 'الكتاب (EPUB)', s_pdf: 'PDF', s_images: 'الصور', s_data: 'البيانات', s_pages: 'الصفحات',
+    not_avail: 'غير متوفر', texts_g: 'النصوص', missing_lbl: 'ناقص',
     s_video: 'الفيديو', s_archive: 'الأرشيف', s_other: 'أخرى',
   },
   en: {
@@ -87,6 +88,7 @@ const STR = {
     a11y_row: 'File', books_n: 'books', books_1: 'book', my_books: 'My books', my_projects: 'My projects',
     books_here: 'Books in this project', s_cover: 'Cover', s_audio: 'Audio', s_epub: 'Book (EPUB)',
     s_pdf: 'PDF', s_images: 'Images', s_data: 'Data', s_pages: 'Pages', s_video: 'Video',
+    not_avail: 'Not available', texts_g: 'Texts', missing_lbl: 'Missing',
     s_archive: 'Archive', s_other: 'Other',
   },
   fr: {
@@ -116,6 +118,7 @@ const STR = {
     title_settings: 'Réglages — Khazna', a11y_row: 'Fichier', books_n: 'livres', books_1: 'livre', my_books: 'Mes livres',
     my_projects: 'Mes projets', books_here: 'Livres de ce projet', s_cover: 'Couverture', s_audio: 'Audio',
     s_epub: 'Livre (EPUB)', s_pdf: 'PDF', s_images: 'Images', s_data: 'Données', s_pages: 'Pages',
+    not_avail: 'Non disponible', texts_g: 'Textes', missing_lbl: 'Manquant',
     s_video: 'Vidéo', s_archive: 'Archive', s_other: 'Autres',
   }
 };
@@ -392,7 +395,9 @@ function kindOf(f) {
   return f.type || 'other';
 }
 
-const KIND_ORDER = ['cover', 'audio', 'epub', 'pdf', 'image', 'data', 'page', 'video', 'archive', 'other'];
+const KIND_ORDER = ['cover', 'audio', 'pdf', 'epub', 'image', 'data', 'page', 'video', 'archive', 'other'];
+/* these four (plus the image shelf) are always shown, even when empty */
+const ALWAYS = ['cover', 'audio', 'pdf', 'epub', 'image'];
 const KIND_ICON = { cover: 'image', epub: 'book', pdf: 'book', archive: 'other', video: 'other' };
 const KIND_LABEL = { cover: 's_cover', audio: 's_audio', epub: 's_epub', pdf: 's_pdf', image: 's_images', data: 's_data', page: 's_pages', video: 's_video', archive: 's_archive', other: 's_other' };
 
@@ -403,9 +408,9 @@ function sectionsOf(files) {
     if (!map.has(k)) map.set(k, []);
     map.get(k).push(f);
   });
-  return KIND_ORDER.filter(k => map.has(k)).map(k => {
-    const list = map.get(k).slice().sort((a, b) => COLL.compare(a.title, b.title));
-    return { kind: k, list, bytes: list.reduce((a, f) => a + f.size, 0) };
+  return KIND_ORDER.filter(k => map.has(k) || ALWAYS.includes(k)).map(k => {
+    const list = (map.get(k) || []).slice().sort((a, b) => COLL.compare(a.title, b.title));
+    return { kind: k, list, bytes: list.reduce((a, f) => a + (f.size || 0), 0) };
   });
 }
 
@@ -428,6 +433,7 @@ async function renderProject(view, id, bookId) {
            <h2>${esc(book.title)}</h2>
            ${book.subtitle ? `<p class="sub">${esc(book.subtitle)}</p>` : ''}
            <p class="meta"><span class="num">${book.count}</span> ${pl(book.count, 'files_n')} · <span class="num">${bytes(book.bytes)}</span></p>
+           ${(book.missing || []).length ? `<p class="miss">${t('missing_lbl')}: ${book.missing.map(k => t(KIND_LABEL[k] || 's_other')).join(' · ')}</p>` : ''}
          </span>
        </div>`
     : `<div class="hero compact">
@@ -478,16 +484,18 @@ function paintCollection(body, project, book, q) {
     files = files.filter(f => norm(f.title + ' ' + f.path).includes(nq));
   }
   const secs = sectionsOf(files);
-  if (!secs.length) {
+  if (!secs.length && !book) {
     body.innerHTML = head + stateHTML(q ? '🔍' : '📂', q ? t('empty_s') : t('empty_p'), q || '', q ? `<button class="btn ghost" data-clearq>${t('clear')}</button>` : '');
   } else {
     body.innerHTML = head + secs.map(s => `
-      <section class="block" data-kind="${s.kind}">
+      ${s.kind === 'pdf' ? `<div class="section-title">${t('texts_g')}</div>` : ''}
+      <section class="block${s.list.length ? '' : ' isempty'}" data-kind="${s.kind}">
         <header class="bhead">
           <span class="ftile ${KIND_ICON[s.kind] || s.kind}">${ICON[KIND_ICON[s.kind] || s.kind] || ICON.other}</span>
           <span class="bt">${t(KIND_LABEL[s.kind] || 's_other')}</span>
-          <span class="bn num">${s.list.length} · ${bytes(s.bytes)}</span>
+          <span class="bn num">${s.list.length ? `${s.list.length} · ${bytes(s.bytes)}` : ''}</span>
         </header>
+        ${s.list.length === 0 ? `<div class="notavail">${t('not_avail')}</div>` : ''}
         ${s.kind === 'cover' ? `<div class="coverstrip">${s.list.map(f => `<button class="cimg" data-path="${esc(f.path)}"><img src="${esc(urlOf(project, f))}" alt="" loading="lazy"></button>`).join('')}</div>` : ''}
         <div class="files">${s.list.map(f => rowHTML(project, f)).join('')}</div>
       </section>`).join('');
@@ -505,7 +513,7 @@ function rowHTML(project, f) {
   return `<div class="frow" role="button" tabindex="0" data-path="${esc(f.path)}" aria-label="${esc((STR[LANG()].a11y_file || STR.ar.a11y_file)(f.title, t(f.type) || f.type, bytes(f.size)))}">
     <span class="ftile ${f.type}">${ICON[f.type] || ICON.other}</span>
     <span class="ftext"><span class="t">${esc(f.title)}</span><span class="p">${esc(f.path)}</span></span>
-    <span class="fsize">${bytes(f.size)}</span>
+    <span class="fsize">${f.dur ? `<span class="dur num">${fmtTime(f.dur)}</span> · ` : ''}${bytes(f.size)}</span>
     <button class="fmenu" data-menu="${esc(f.path)}" aria-label="${esc(t('options'))}">${ICON.dots}</button>
   </div>`;
 }
@@ -560,7 +568,7 @@ function paintSearch(body, q) {
       <div class="frow" role="button" tabindex="0" data-p="${esc(p.id)}" data-path="${esc(f.path)}">
         <span class="ftile ${f.type}">${ICON[f.type] || ICON.other}</span>
         <span class="ftext"><span class="t">${esc(f.title)}</span><span class="p">${esc(p.title)} · ${esc(f.path)}</span></span>
-        <span class="fsize">${bytes(f.size)}</span>
+        <span class="fsize">${f.dur ? `<span class="dur num">${fmtTime(f.dur)}</span> · ` : ''}${bytes(f.size)}</span>
         <button class="fmenu" data-menu="${esc(f.path)}" aria-label="${esc(t('options'))}">${ICON.dots}</button>
       </div>`).join('')}</div>`;
   $$('.frow', body).forEach(row => {

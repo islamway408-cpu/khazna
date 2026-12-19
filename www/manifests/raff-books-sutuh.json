@@ -1,0 +1,117 @@
+{
+ "v": 1,
+ "id": "raff-books-sutuh",
+ "title": "مكتبة الكتب — سطح النجوم",
+ "domain": "raff-books-sutuh.surge.sh",
+ "baseUrl": "https://raff-books-sutuh.surge.sh/",
+ "generatedAt": "2026-12-19T17:12:42Z",
+ "count": 13,
+ "totalBytes": 22158248,
+ "files": [
+  {
+   "path": "books/catalog.json",
+   "size": 418,
+   "type": "data",
+   "mime": "application/json",
+   "title": "Catalog",
+   "group": "مكتبة الكتب — سطح النجوم"
+  },
+  {
+   "path": "books/sutuh-1/book.epub",
+   "size": 2281972,
+   "type": "epub",
+   "mime": "application/epub+zip",
+   "title": "سطح النجوم — الكتاب الأول — EPUB",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/book.pdf",
+   "size": 2020817,
+   "type": "pdf",
+   "mime": "application/pdf",
+   "title": "سطح النجوم — الكتاب الأول — PDF",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/cover.jpg",
+   "size": 323911,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "الغلاف",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/aud/sutuh-1.mp3",
+   "size": 15792045,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "سطح النجوم — الكتاب الأول — الصوت",
+   "group": "سطح النجوم — الكتاب الأول",
+   "dur": 1973.95
+  },
+  {
+   "path": "books/sutuh-1/images/s1.jpg",
+   "size": 231161,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S1",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/images/s2.jpg",
+   "size": 246014,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S2",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/images/s2s.jpg",
+   "size": 205485,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S2s",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/images/s3.jpg",
+   "size": 218455,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S3",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/images/s4.jpg",
+   "size": 187590,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S4",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/images/s5.jpg",
+   "size": 244015,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S5",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/images/s5s.jpg",
+   "size": 172664,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S5s",
+   "group": "سطح النجوم — الكتاب الأول"
+  },
+  {
+   "path": "books/sutuh-1/images/s6.jpg",
+   "size": 233701,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "S6",
+   "group": "سطح النجوم — الكتاب الأول"
+  }
+ ]
+}

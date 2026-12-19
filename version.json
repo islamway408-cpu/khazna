@@ -1,7 +1,7 @@
 {
-  "versionCode": 4,
-  "versionName": "1.0.3",
-  "url": "https://raff-khazna.surge.sh/download/khazna-1.0.3.apk",
-  "notes": "رفوف: كتبي ومشاريعي بغلاف كل واحد · داخل كل كتاب الملفات مقسّمة بالنوع (غلاف · صوت · EPUB · PDF · الصور · البيانات · صفحات · فيديو · أرشيف) · 3 لغات: عربية/English/Français · 0 دارجة",
+  "versionCode": 5,
+  "versionName": "1.0.4",
+  "url": "https://raff-khazna.surge.sh/download/khazna-1.0.4.apk",
+  "notes": "1.0.4: كل كتاب ولّى عندو manifest بوحدو (1492 · قصص · سطوح · طريق)، وmissing.json كيقول شنو باقي ناقص فكل كتاب.",
   "publishedAt": "2026-12-19"
 }
