@@ -1,0 +1,21 @@
+{
+ "exact": {
+  "books/catalog.json": "كتالوج الكتب",
+  "books/alam1347-j1/book.json": "نص الكتاب والتوقيت — العام الذي بدّل العالم",
+  "books/alam1347-j1/cover.jpg": "غلاف — العام الذي بدّل العالم",
+  "books/tariq-aldhahab-1/cover.jpg": "غلاف — طريق الذهب",
+  "books/alam1347-j1/manifest.json": "بيانات إضافية للكتاب"
+ },
+ "rules": [
+  {
+   "re": "^books/([^/]+)/aud/[^/]+/section-(\\d+)\\.mp3$",
+   "title": "الصوت — المقطع {2}",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "re": "^books/([^/]+)/book/[^/]+-plate-(\\d+)\\.jpg$",
+   "title": "لوحة {2}",
+   "group": "لوحات — العام الذي بدّل العالم"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "v": 1,
+ "generatedAt": "2026-12-19T16:10:57Z",
+ "projects": [
+  {
+   "id": "raff-sawt",
+   "title": "مكتبة الصوت",
+   "domain": "raff-sawt.surge.sh",
+   "baseUrl": "https://raff-sawt.surge.sh/",
+   "manifest": "https://raff-sawt.surge.sh/_manifest.json",
+   "mirror": "manifests/raff-sawt.json",
+   "cover": null,
+   "count": 12,
+   "totalBytes": 140788144,
+   "generatedAt": "2026-12-19T16:10:01Z"
+  },
+  {
+   "id": "raff-books",
+   "title": "مكتبة الكتب",
+   "domain": "raff-books.surge.sh",
+   "baseUrl": "https://raff-books.surge.sh/",
+   "manifest": "https://raff-books.surge.sh/_manifest.json",
+   "mirror": "manifests/raff-books.json",
+   "cover": "https://raff-books.surge.sh/books/alam1347-j1/cover.jpg",
+   "count": 35,
+   "totalBytes": 238430725,
+   "generatedAt": "2026-12-19T16:10:01Z"
+  }
+ ]
+}

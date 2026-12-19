@@ -1,0 +1,19 @@
+{
+  "exact": {
+    "index.html": "صفحة المشروع",
+    "tariq-aldhahab/01-intro.mp3": "إنترو السلسلة",
+    "tariq-aldhahab/02-ep01.mp3": "الحلقة 1 — سجلماسة",
+    "tariq-aldhahab/03-ep02.mp3": "الحلقة 2 — تغازة",
+    "tariq-aldhahab/04-ep03.mp3": "الحلقة 3 — الملح",
+    "tariq-aldhahab/05-ep04.mp3": "الحلقة 4 — الليل دليل",
+    "tariq-aldhahab/06-ep05.mp3": "الحلقة 5 — البير",
+    "tariq-aldhahab/07-ep06.mp3": "الحلقة 6 — ولاتة",
+    "tariq-aldhahab/08-ep07.mp3": "الحلقة 7 — الذهب",
+    "tariq-aldhahab/09-ep08.mp3": "الحلقة 8 — تمبكتو",
+    "tariq-aldhahab/10-ep09.mp3": "الحلقة 9 — النيجر",
+    "tariq-aldhahab/11-ep10.mp3": "الحلقة 10 — العودة"
+  },
+  "rules": [
+    {"re": "^tariq-aldhahab/", "title": "طريق الذهب", "group": "طريق الذهب — الجزء الأول"}
+  ]
+}

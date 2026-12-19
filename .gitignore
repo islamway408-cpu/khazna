@@ -1,0 +1,13 @@
+# build output
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+
+# secrets — never in the repo
+android/keystore.properties
+*.jks
+*.keystore
+/tmp/
+
+.DS_Store

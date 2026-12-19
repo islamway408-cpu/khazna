@@ -1,0 +1,108 @@
+{
+ "v": 1,
+ "id": "raff-sawt",
+ "title": "مكتبة الصوت",
+ "domain": "raff-sawt.surge.sh",
+ "baseUrl": "https://raff-sawt.surge.sh/",
+ "generatedAt": "2026-12-19T16:10:01Z",
+ "count": 12,
+ "totalBytes": 140788144,
+ "files": [
+  {
+   "path": "index.html",
+   "size": 3009,
+   "type": "page",
+   "mime": "text/html; charset=utf-8",
+   "title": "صفحة المشروع",
+   "group": "مكتبة الصوت"
+  },
+  {
+   "path": "tariq-aldhahab/01-intro.mp3",
+   "size": 1393729,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "إنترو السلسلة",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/02-ep01.mp3",
+   "size": 16236976,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 1 — سجلماسة",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/03-ep02.mp3",
+   "size": 15287947,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 2 — تغازة",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/04-ep03.mp3",
+   "size": 13752208,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 3 — الملح",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/05-ep04.mp3",
+   "size": 13641710,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 4 — الليل دليل",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/06-ep05.mp3",
+   "size": 14416241,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 5 — البير",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/07-ep06.mp3",
+   "size": 13729221,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 6 — ولاتة",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/08-ep07.mp3",
+   "size": 13108029,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 7 — الذهب",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/09-ep08.mp3",
+   "size": 13111163,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 8 — تمبكتو",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/10-ep09.mp3",
+   "size": 13760829,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 9 — النيجر",
+   "group": "طريق الذهب — الجزء الأول"
+  },
+  {
+   "path": "tariq-aldhahab/11-ep10.mp3",
+   "size": 12347082,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الحلقة 10 — العودة",
+   "group": "طريق الذهب — الجزء الأول"
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f3ee">
+<meta name="robots" content="noindex,nofollow">
+<title>خزانة</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="view"></div>
+
+<!-- player -->
+<div id="player" role="region" aria-label="المشغّل">
+  <div class="pmain">
+    <span class="part">
+      <svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>
+    </span>
+    <span class="ptext">
+      <span class="t" id="p-title">—</span>
+      <span class="s" id="p-sub"></span>
+    </span>
+    <span class="ptransport">
+      <button id="p-prev" class="flip" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M18 6v12L9 12z"/><path d="M6 5v14"/></svg></button>
+      <button id="p-play" class="play" aria-label="تشغيل"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg></button>
+      <button id="p-next" class="flip" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M6 6v12l9-6z"/><path d="M18 5v14"/></svg></button>
+    </span>
+  </div>
+  <div class="scrub">
+    <span class="time" id="p-cur">0:00</span>
+    <input id="p-seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل">
+    <span class="time" id="p-dur">0:00</span>
+    <button class="speed" id="p-speed" aria-label="سرعة التشغيل">1×</button>
+    <button class="speed" id="p-close" aria-label="سد المشغّل">✕</button>
+  </div>
+  <audio id="au" preload="metadata"></audio>
+</div>
+
+<!-- sheet + scrim -->
+<div id="scrim"></div>
+<div id="sheet" role="dialog" aria-modal="true"></div>
+
+<!-- image viewer -->
+<div id="viewer">
+  <div class="vbar">
+    <button id="v-close" aria-label="سد"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <span class="vt" id="v-title"></span>
+    <button id="v-copy" aria-label="نسخ الرابط"><svg viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3"/><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg></button>
+    <button id="v-dl" aria-label="تحميل"><svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg></button>
+  </div>
+  <div class="stage"><img id="v-img" alt=""></div>
+  <div class="vfoot">
+    <button class="iconbtn" id="v-prev" aria-label="اللي قبل" style="color:#f4eee2"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span id="v-meta" dir="ltr"></span>
+    <button class="iconbtn" id="v-next" aria-label="اللي من بعد" style="color:#f4eee2"><svg viewBox="0 0 24 24" style="transform:scaleX(-1)"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<div id="toast"><div class="box"></div></div>
+
+<script src="app.js"></script>
+</body>
+</html>

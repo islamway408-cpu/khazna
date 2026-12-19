@@ -1,0 +1,865 @@
+/* خزانة — file cabinet over static hosting
+   Reads projects.json (master index) then one manifest per project.
+   No framework, no build step. */
+'use strict';
+
+const VERSION = '1.0.2';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const COLL = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' });
+
+/* ---------------- storage ---------------- */
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+
+const state = {
+  projects: null,
+  projectsTs: 0,
+  manifests: {},          // id -> manifest
+  manifestsTs: {},        // id -> ms
+  loading: false,
+  error: null,
+  route: { name: 'home' },
+  filter: {},             // projectId -> type filter
+  audio: { queue: [], i: -1, project: null, playing: false },
+  prefs: {
+    theme: LS.get('khazna.theme', 'ink'),
+    lang: (function () {
+      const v = LS.get('khazna.lang', 'ar');
+      return ['en', 'fr'].indexOf(v) >= 0 ? v : 'ar';   // darija/fusha from older builds both become Arabic
+    })(),
+    scale: LS.get('khazna.scale', 1)
+  }
+};
+
+/* ---------------- labels ---------------- */
+const STR = {
+  ar: {
+    app: 'خزانة', tagline: 'كل ملفاتي في مكان واحد', projects: 'المشاريع', search_all: 'ابحث في كل الملفات…',
+    search_in: 'ابحث في هذا المشروع…', search_hint: 'اكتب كلمة وابحث في كل الملفات', files: 'ملفات',
+    total: 'الحجم', updated: 'آخر تحديث', projects_n: 'مشاريع', all: 'الكل', audio: 'صوت', image: 'صور',
+    book: 'كتب', data: 'بيانات', page: 'صفحات', other: 'أخرى', open: 'فتح', play: 'تشغيل', download: 'تنزيل',
+    copy: 'نسخ الرابط', share: 'مشاركة', open_site: 'فتح في الموقع', copied: 'تم نسخ الرابط.',
+    downloaded: 'تم التنزيل في مجلد التنزيلات.', dl_browser: 'سيُفتح في المتصفح — نزّله من هناك.',
+    empty_p: 'لا توجد ملفات في هذا المشروع.', empty_s: 'لا نتائج.', clear: 'إلغاء البحث',
+    retry: 'إعادة المحاولة', loading: 'جارٍ التحميل…', failed: 'تعذّر جلب الفهرس.',
+    offline: 'دون اتصال — هذه اللائحة محفوظة', settings: 'الإعدادات', theme: 'المظهر', lang: 'اللغة',
+    size: 'حجم الخط', ink: 'حِبر', night: 'ليل', tile: 'زليج', small: 'صغير', normal: 'عادي', big: 'كبير',
+    refresh: 'تحديث الفهارس', clear_cache: 'حذف الكاش', about: 'عن التطبيق',
+    about_txt: 'خزانة تقرأ فهارس مشاريعك على surge وتعرضها في مكان واحد. تطبيق أندرويد ينزّل الملفات مباشرة إلى الهاتف.',
+    get_apk: 'تنزيل تطبيق أندرويد', cache_cleared: 'تم حذف الكاش.', refreshed: 'تم تحديث الفهارس.',
+    index_of: 'الفهرس', files_n: 'ملف', prev: 'السابق', next: 'التالي', preview: 'معاينة', close: 'إغلاق',
+    not_preview: 'هذا النوع لا يُعرض هنا — نزّله.', ver: 'الإصدار', saved_at: 'محفوظ من', back: 'رجوع',
+    options: 'خيارات', player: 'المشغّل', close_player: 'إغلاق المشغّل', seek: 'موضع التشغيل',
+    speed: 'سرعة التشغيل', back15: '15 ثانية للخلف', fwd15: '15 ثانية للأمام', minus15: '-15 ثانية',
+    plus15: '+15 ثانية', other_files: 'ملفات', title_home: 'خزانة', title_search: 'بحث — خزانة',
+    a11y_file: (title, type, size) => '{title}، {type}، {size}'.replace("{title}", title).replace("{type}", type).replace("{size}", size),
+    title_settings: 'الإعدادات — خزانة', a11y_row: 'ملف',
+  },
+  en: {
+    app: 'Khazna', tagline: 'All my files in one place', projects: 'Projects',
+    search_all: 'Search all files…', search_in: 'Search this project…',
+    search_hint: 'Type a word to search every file', files: 'files', total: 'Size', updated: 'Updated',
+    projects_n: 'projects', all: 'All', audio: 'Audio', image: 'Images', book: 'Books', data: 'Data',
+    page: 'Pages', other: 'Other', open: 'Open', play: 'Play', download: 'Download', copy: 'Copy link',
+    share: 'Share', open_site: 'Open on the site', copied: 'Link copied.', downloaded: 'Saved to Downloads.',
+    dl_browser: 'Opening in the browser — save it from there.', empty_p: 'No files in this project.',
+    empty_s: 'No results.', clear: 'Clear search', retry: 'Try again', loading: 'Loading…',
+    failed: 'Could not load the index.', offline: 'Offline — showing the saved list', settings: 'Settings',
+    theme: 'Theme', lang: 'Language', size: 'Text size', ink: 'Ink', night: 'Night', tile: 'Tile',
+    small: 'Small', normal: 'Normal', big: 'Large', refresh: 'Refresh indexes', clear_cache: 'Clear cache',
+    about: 'About',
+    about_txt: 'Khazna reads the manifests of your surge projects and shows them in one place. The Android app downloads files straight to your phone.',
+    get_apk: 'Get the Android app', cache_cleared: 'Cache cleared.', refreshed: 'Indexes refreshed.',
+    index_of: 'index', files_n: 'files', prev: 'Previous', next: 'Next', preview: 'Preview', close: 'Close',
+    not_preview: 'This type does not preview here — download it.', ver: 'Version', saved_at: 'Saved from',
+    back: 'Back', options: 'Options', player: 'Player', close_player: 'Close player',
+    seek: 'Playback position', speed: 'Playback speed', back15: '15 seconds back',
+    fwd15: '15 seconds forward', minus15: '-15 s', plus15: '+15 s', other_files: 'Files',
+    a11y_file: (title, type, size) => '{title}, {type}, {size}'.replace("{title}", title).replace("{type}", type).replace("{size}", size),
+    title_home: 'Khazna', title_search: 'Search — Khazna', title_settings: 'Settings — Khazna',
+    a11y_row: 'File',
+  },
+  fr: {
+    app: 'Khazna', tagline: 'Tous mes fichiers au même endroit', projects: 'Projets',
+    search_all: 'Rechercher dans tous les fichiers…', search_in: 'Rechercher dans ce projet…',
+    search_hint: 'Tapez un mot pour chercher partout', files: 'fichiers', total: 'Taille',
+    updated: 'Mis à jour', projects_n: 'projets', all: 'Tout', audio: 'Audio', image: 'Images',
+    book: 'Livres', data: 'Données', page: 'Pages', other: 'Autres', open: 'Ouvrir', play: 'Lire',
+    download: 'Télécharger', copy: 'Copier le lien', share: 'Partager', open_site: 'Ouvrir sur le site',
+    copied: 'Lien copié.', downloaded: 'Enregistré dans Téléchargements.',
+    dl_browser: 'Ouverture dans le navigateur — enregistrez-le depuis là.',
+    empty_p: 'Aucun fichier dans ce projet.', empty_s: 'Aucun résultat.', clear: 'Effacer la recherche',
+    retry: 'Réessayer', loading: 'Chargement…', failed: 'Impossible de charger l’index.',
+    offline: 'Hors ligne — liste enregistrée', settings: 'Réglages', theme: 'Thème', lang: 'Langue',
+    size: 'Taille du texte', ink: 'Encre', night: 'Nuit', tile: 'Zellige', small: 'Petit', normal: 'Normal',
+    big: 'Grand', refresh: 'Actualiser les index', clear_cache: 'Vider le cache', about: 'À propos',
+    about_txt: 'Khazna lit les index de vos projets surge et les affiche au même endroit. L’application Android télécharge les fichiers directement sur le téléphone.',
+    get_apk: 'Télécharger l’application Android', cache_cleared: 'Cache vidé.',
+    refreshed: 'Index actualisés.', index_of: 'index', files_n: 'fichiers', prev: 'Précédent',
+    next: 'Suivant', preview: 'Aperçu', close: 'Fermer',
+    not_preview: 'Ce type ne s’affiche pas ici — téléchargez-le.', ver: 'Version',
+    saved_at: 'Enregistré depuis', back: 'Retour', options: 'Options', player: 'Lecteur',
+    close_player: 'Fermer le lecteur', seek: 'Position de lecture', speed: 'Vitesse de lecture',
+    back15: '15 secondes en arrière', fwd15: '15 secondes en avant', minus15: '-15 s', plus15: '+15 s',
+    other_files: 'Fichiers', title_home: 'Khazna', title_search: 'Recherche — Khazna',
+    a11y_file: (title, type, size) => '{title}, {type}, {size}'.replace("{title}", title).replace("{type}", type).replace("{size}", size),
+    title_settings: 'Réglages — Khazna', a11y_row: 'Fichier',
+  }
+};
+
+const LANGS = ['ar', 'en', 'fr'];
+const LANG = () => (LANGS.indexOf(state.prefs.lang) >= 0 ? state.prefs.lang : 'ar');
+const t = k => (STR[LANG()] || STR.ar)[k] || k;
+
+/* ---------------- formatting ---------------- */
+function bytes(n) {
+  if (!n && n !== 0) return '';
+  const u = LANG() === 'ar' ? ['بايت', 'كيلو', 'ميغا', 'غيغا'] : (LANG() === 'fr' ? ['o', 'Ko', 'Mo', 'Go'] : ['B', 'KB', 'MB', 'GB']);
+  let i = 0, v = n;
+  while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+  return (i === 0 ? v : v.toFixed(v < 10 ? 1 : 0)) + ' ' + u[i];
+}
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}/${p(d.getMonth() + 1)}/${p(d.getDate())}`;
+}
+function fmtTime(s) {
+  if (!isFinite(s)) return '0:00';
+  const m = Math.floor(s / 60), x = Math.floor(s % 60);
+  return m + ':' + String(x).padStart(2, '0');
+}
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function norm(s) {
+  return String(s).toLowerCase()
+    .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ').trim();
+}
+function urlOf(project, file) {
+  return project.baseUrl + file.path.split('/').map(encodeURIComponent).join('/');
+}
+
+/* ---------------- icons ---------------- */
+const ICON = {
+  audio: '<svg viewBox="0 0 24 24"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>',
+  image: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m4 17 5-5 4.5 4.5L17 13l3 3"/></svg>',
+  book: '<svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5V21"/></svg>',
+  data: '<svg viewBox="0 0 24 24"><path d="M8 4h8l4 4v12H8z"/><path d="M16 4v4h4"/><path d="M11 12h5M11 16h5"/></svg>',
+  page: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 9h17M8 4v16"/></svg>',
+  other: '<svg viewBox="0 0 24 24"><path d="M14 3v5h5"/><path d="M6 3h8l5 5v13H6z"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+  dots: '<svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24"><rect x="7" y="5" width="3.5" height="14" rx="1"/><rect x="13.5" y="5" width="3.5" height="14" rx="1"/></svg>',
+  prev: '<svg viewBox="0 0 24 24"><path d="M18 6v12L9 12z"/><path d="M6 5v14"/></svg>',
+  next: '<svg viewBox="0 0 24 24"><path d="M6 6v12l9-6z"/><path d="M18 5v14"/></svg>',
+  down: '<svg viewBox="0 0 24 24"><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>',
+  link: '<svg viewBox="0 0 24 24"><path d="M10 13a4 4 0 0 0 5.7 0l2.3-2.3a4 4 0 0 0-5.7-5.7L11 6.3"/><path d="M14 11a4 4 0 0 0-5.7 0L6 13.3a4 4 0 0 0 5.7 5.7l1.3-1.3"/></svg>',
+  share: '<svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="m8 8 4-4 4 4"/><path d="M5 14v5a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-5"/></svg>',
+  ext: '<svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M19 14v5.5A1.5 1.5 0 0 1 17.5 21h-12A1.5 1.5 0 0 1 4 19.5v-12A1.5 15 15 0 0 1 5.5 6H11"/></svg>',
+  gear: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14.1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 7a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 9 2.6h0A2 2 0 1 1 13 2.6v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 9h0a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1.2z"/></svg>',
+  refresh: '<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg>',
+  close: '<svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+  folder: '<svg viewBox="0 0 24 24"><path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2.5h6a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
+};
+
+/* ---------------- data ---------------- */
+async function getJSON(url, timeout = 15000) {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), timeout);
+  try {
+    const r = await fetch(url, { signal: ctl.signal, cache: 'no-cache' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(timer); }
+}
+
+async function loadProjects(force) {
+  if (!force && state.projects) return state.projects;
+  const cached = LS.get('khazna.projects', null);
+  if (cached && !state.projects) { state.projects = cached.d; state.projectsTs = cached.ts; }
+  try {
+    const d = await getJSON('projects.json?t=' + Date.now());
+    state.projects = d; state.projectsTs = Date.now();
+    LS.set('khazna.projects', { ts: state.projectsTs, d });
+    state.error = null;
+  } catch (e) {
+    if (!state.projects) state.error = e.message || 'fetch';
+  }
+  return state.projects;
+}
+
+async function loadManifest(project, force) {
+  const cached = LS.get('khazna.m.' + project.id, null);
+  if (cached && (!state.manifests[project.id] || force === false)) {
+    state.manifests[project.id] = cached.d;
+    state.manifestsTs[project.id] = cached.ts;
+  }
+  if (!force && state.manifests[project.id] && Date.now() - (state.manifestsTs[project.id] || 0) < 5 * 60 * 1000) {
+    return state.manifests[project.id];
+  }
+  const src = project.mirror || (project.baseUrl + '_manifest.json');
+  try {
+    const d = await getJSON(src + '?t=' + Date.now());
+    state.manifests[project.id] = d;
+    state.manifestsTs[project.id] = Date.now();
+    LS.set('khazna.m.' + project.id, { ts: state.manifestsTs[project.id], d });
+    return d;
+  } catch (e) {
+    if (state.manifests[project.id]) return state.manifests[project.id];
+    try {
+      const d = await getJSON(project.manifest);
+      state.manifests[project.id] = d;
+      state.manifestsTs[project.id] = Date.now();
+      LS.set('khazna.m.' + project.id, { ts: state.manifestsTs[project.id], d });
+      return d;
+    } catch (e2) { return null; }
+  }
+}
+
+function allFiles() {
+  const out = [];
+  (state.projects?.projects || []).forEach(p => {
+    const m = state.manifests[p.id];
+    if (!m) return;
+    m.files.forEach(f => out.push({ p, f }));
+  });
+  return out;
+}
+
+function grouped(files) {
+  const map = new Map();
+  files.forEach(f => {
+    const g = f.group || t('other_files');
+    if (!map.has(g)) map.set(g, []);
+    map.get(g).push(f);
+  });
+  const order = { audio: 0, book: 1, image: 2, data: 3, page: 4, other: 5 };
+  return Array.from(map.entries())
+    .map(([name, list]) => {
+      list.sort((a, b) => COLL.compare(a.title, b.title));
+      const rank = Math.min(...list.map(f => order[f.type] ?? 9));
+      return { name, list, rank };
+    })
+    .sort((a, b) => a.rank - b.rank || COLL.compare(a.name, b.name));
+}
+
+/* ---------------- router ---------------- */
+function go(hash, replace) {
+  if (replace) location.replace(hash); else location.hash = hash;
+}
+function parseRoute() {
+  const h = location.hash.replace(/^#/, '') || '/';
+  if (h.startsWith('/p/')) return { name: 'project', id: decodeURIComponent(h.slice(3).split('?')[0]) };
+  if (h === '/settings' || h.startsWith('/settings?')) return { name: 'settings' };
+  if (h === '/s' || h.startsWith('/s?')) {
+    const q = new URLSearchParams(h.split('?')[1] || '').get('q') || '';
+    return { name: 'search', q };
+  }
+  return { name: 'home' };
+}
+
+async function render() {
+  state.route = parseRoute();
+  const view = $('#view');
+  if (state.route.name === 'home') return renderHome(view);
+  if (state.route.name === 'project') return renderProject(view, state.route.id);
+  if (state.route.name === 'search') return renderSearch(view, state.route.q);
+  if (state.route.name === 'settings') return renderSettings(view);
+}
+
+/* ---------------- views ---------------- */
+function bar(title, sub, backHash, actions = '') {
+  return `<header class="appbar">
+    <div class="row">
+      ${backHash ? `<button class="iconbtn back" aria-label="${esc(t('back'))}" data-nav="${backHash}" aria-label="${esc(t('back'))}">${ICON.back}</button>` : ''}
+      <div style="flex:1;min-width:0">
+        <h1>${esc(title)}</h1>
+        ${sub ? `<p class="sub">${sub}</p>` : ''}
+      </div>
+      ${actions}
+    </div>
+  </header>`;
+}
+
+function searchBox(placeholder, value = '', id = 'q') {
+  return `<div class="search">${ICON.search}
+    <input id="${id}" type="search" inputmode="search" autocomplete="off" placeholder="${esc(placeholder)}" value="${esc(value)}">
+    <button class="clear" data-clear="${id}" hidden>${t('clear')}</button>
+  </div>`;
+}
+
+async function renderHome(view) {
+  document.title = t('title_home');
+  view.innerHTML = bar(t('app'), esc(t('tagline')), null,
+    `<button class="iconbtn" data-refresh aria-label="${esc(t('refresh'))}">${ICON.refresh}</button>` +
+    `<button class="iconbtn" data-nav="#/settings" aria-label="${esc(t('settings'))}">${ICON.gear}</button>`) +
+    `<main>${searchBox(t('search_all'))}<div id="home-body">
+      <div class="skel" style="margin-top:16px"></div><div class="skel" style="margin-top:10px"></div>
+    </div></main>`;
+  wireSearch('q', q => go('#/s?q=' + encodeURIComponent(q)));
+
+  await loadProjects(false);
+  const body = $('#home-body');
+  if (!state.projects) {
+    body.innerHTML = stateHTML('⚠️', t('failed'), state.error || '', `<button class="btn" data-retry>${t('retry')}</button>`);
+    $('[data-retry]', body).onclick = () => { state.error = null; loadProjects(true).then(render); };
+    return;
+  }
+  const ps = state.projects.projects || [];
+  const nFiles = ps.reduce((a, p) => a + (p.count || 0), 0);
+  const nBytes = ps.reduce((a, p) => a + (p.totalBytes || 0), 0);
+  const cached = !navigator.onLine;
+  body.innerHTML = `
+    ${cached ? `<div class="offline-bar">${esc(t('offline'))} · ${fmtDate(new Date(state.projectsTs).toISOString())}</div>` : ''}
+    <div class="totals">
+      <div class="cell"><div class="k">${t('projects_n')}</div><div class="v num">${ps.length}</div></div>
+      <div class="cell"><div class="k">${t('files')}</div><div class="v num">${nFiles}</div></div>
+      <div class="cell"><div class="k">${t('total')}</div><div class="v num">${bytes(nBytes)}</div></div>
+    </div>
+    <div class="section-title">${t('projects')}<span class="count">${ps.length}</span></div>
+    <div class="projects">
+      ${ps.map(p => `
+        <button class="pcard" data-nav="#/p/${encodeURIComponent(p.id)}">
+          <span class="pcover">${p.cover ? `<img src="${esc(p.cover)}" alt="" loading="lazy" onerror="this.remove()">` : ICON.folder}</span>
+          <span class="pmeta">
+            <h3>${esc(p.title)}</h3>
+            <span class="dom ltr">${esc(p.domain)}</span>
+            <span class="facts"><span><b class="num">${p.count || 0}</b> ${t('files_n')}</span><span class="num">${bytes(p.totalBytes)}</span><span class="num">${fmtDate(p.generatedAt)}</span></span>
+          </span>
+        </button>`).join('')}
+    </div>
+    ${ps.length ? '' : stateHTML('📂', t('empty_p'), '', '')}
+  `;
+  $('[data-refresh]')?.addEventListener('click', async (e) => {
+    e.currentTarget.style.opacity = .4;
+    await loadProjects(true);
+    for (const p of (state.projects?.projects || [])) await loadManifest(p, true);
+    toast(t('refreshed'));
+    render();
+  });
+  // warm the manifests in the background so search works immediately
+  setTimeout(() => { ps.forEach(p => { if (!state.manifests[p.id]) loadManifest(p); }); }, 120);
+}
+
+async function renderProject(view, id) {
+  const project = (state.projects?.projects || []).find(p => p.id === id);
+  if (!project) {
+    if (!state.projects) { await loadProjects(false); return render(); }
+    view.innerHTML = bar(t('app'), '', '#/') + `<main>${stateHTML('⚠️', t('failed'), id, `<button class="btn" data-nav="#/">${t('retry')}</button>`)}</main>`;
+    wireNav(view);
+    return;
+  }
+  document.title = project.title + ' — ' + t('app');
+  view.innerHTML = bar(project.title,
+    `<span class="num">${project.count || 0}</span> ${t('files_n')} · <span class="num">${bytes(project.totalBytes)}</span>`,
+    '#/',
+    `<button class="iconbtn" data-refresh aria-label="${esc(t('refresh'))}">${ICON.refresh}</button>`) +
+    `<main>${searchBox(t('search_in'), '', 'pq')}<div id="proj-body"><div class="skel" style="margin-top:16px"></div></div></main>`;
+  wireNav(view);
+  wireSearch('pq', q => {
+    const list = filteredFiles(project, q);
+    paintFiles($('#proj-body'), project, list, q);
+  });
+  $('[data-refresh]').onclick = async (e) => {
+    e.currentTarget.style.opacity = .4;
+    await loadManifest(project, true);
+    toast(t('refreshed'));
+    render();
+  };
+
+  const m = state.manifests[project.id] || await loadManifest(project, false);
+  const body = $('#proj-body');
+  if (!m) {
+    body.innerHTML = stateHTML('⚠️', t('failed'), project.domain, `<button class="btn" data-retry>${t('retry')}</button>`);
+    $('[data-retry]', body).onclick = async () => { await loadManifest(project, true); render(); };
+    return;
+  }
+  paintFiles(body, project, filteredFiles(project, ''), '');
+}
+
+function filteredFiles(project, q) {
+  const m = state.manifests[project.id];
+  if (!m) return [];
+  const type = state.filter[project.id] || 'all';
+  let list = m.files.filter(f => type === 'all' || f.type === type || (type === 'other' && !['audio', 'image', 'book', 'data', 'page'].includes(f.type)));
+  if (q) {
+    const nq = norm(q);
+    list = list.filter(f => norm(f.title + ' ' + f.path).includes(nq));
+  }
+  return list;
+}
+
+function paintFiles(body, project, files, q) {
+  const m = state.manifests[project.id];
+  if (!m) return;
+  const counts = { all: m.files.length };
+  m.files.forEach(f => { counts[f.type] = (counts[f.type] || 0) + 1; });
+  const otherCount = m.files.filter(f => !['audio', 'image', 'book', 'data', 'page'].includes(f.type)).length;
+  const chips = [['all', t('all'), counts.all], ['audio', t('audio'), counts.audio || 0], ['image', t('image'), counts.image || 0],
+    ['book', t('book'), counts.book || 0], ['data', t('data'), counts.data || 0], ['page', t('page'), counts.page || 0],
+    ['other', t('other'), otherCount]];
+  const active = state.filter[project.id] || 'all';
+
+  if (!files.length) {
+    body.innerHTML = `
+      <div class="chips">${chips.map(([k, lab, n]) => `<button class="chip" data-filter="${k}" aria-pressed="${k === active}">${lab}&nbsp;<span class="n num">${n}</span></button>`).join('')}</div>
+      ${stateHTML(q ? '🔍' : '📂', q ? t('empty_s') : t('empty_p'), q ? q : project.domain,
+        q ? `<button class="btn ghost" data-clearq>${t('clear')}</button>` : '')}`;
+  } else {
+    const groups = grouped(files);
+    body.innerHTML = `
+      <div class="chips">${chips.map(([k, lab, n]) => `<button class="chip" data-filter="${k}" aria-pressed="${k === active}">${lab}&nbsp;<span class="n num">${n}</span></button>`).join('')}</div>
+      ${groups.map((g, gi) => `
+        <details class="group" ${gi < 3 || groups.length <= 3 ? 'open' : ''}>
+          <summary><span class="caret">▸</span>${esc(g.name)}<span class="gcount num">${g.list.length} · ${bytes(g.list.reduce((a, f) => a + f.size, 0))}</span></summary>
+          <div class="files">${g.list.map(f => rowHTML(project, f)).join('')}</div>
+        </details>`).join('')}`;
+  }
+  $$('[data-filter]', body).forEach(b => b.onclick = () => {
+    state.filter[project.id] = b.dataset.filter;
+    paintFiles(body, project, filteredFiles(project, q), q);
+  });
+  $('[data-clearq]', body)?.addEventListener('click', () => { $('#pq').value = ''; paintFiles(body, project, filteredFiles(project, ''), ''); });
+  wireRows(body, project);
+}
+
+function rowHTML(project, f) {
+  return `<div class="frow" role="button" tabindex="0" data-path="${esc(f.path)}" aria-label="${esc((STR[LANG()].a11y_file || STR.ar.a11y_file)(f.title, t(f.type) || f.type, bytes(f.size)))}">
+    <span class="ftile ${f.type}">${ICON[f.type] || ICON.other}</span>
+    <span class="ftext"><span class="t">${esc(f.title)}</span><span class="p">${esc(f.path)}</span></span>
+    <span class="fsize">${bytes(f.size)}</span>
+    <button class="fmenu" data-menu="${esc(f.path)}" aria-label="${esc(t('options'))}">${ICON.dots}</button>
+  </div>`;
+}
+
+function wireRows(scope, project) {
+  $$('.frow', scope).forEach(row => {
+    const file = (state.manifests[project.id]?.files || []).find(f => f.path === row.dataset.path);
+    if (!file) return;
+    const open = () => openFile(project, file);
+    row.addEventListener('click', e => { if (!e.target.closest('[data-menu]')) open(); });
+    row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    let timer;
+    row.addEventListener('touchstart', () => { timer = setTimeout(() => openMenu(project, file), 520); }, { passive: true });
+    ['touchend', 'touchmove', 'touchcancel'].forEach(ev => row.addEventListener(ev, () => clearTimeout(timer), { passive: true }));
+    $('[data-menu]', row).addEventListener('click', e => { e.stopPropagation(); openMenu(project, file); });
+  });
+}
+
+async function renderSearch(view, q) {
+  document.title = t('title_search');
+  view.innerHTML = bar(t('app'), '', '#/', '') + `<main>${searchBox(t('search_all'), q)}<div id="s-body">
+    <div class="skel" style="margin-top:16px"></div></div></main>`;
+  wireNav(view);
+  const input = $('#q');
+  input.focus();
+  wireSearch('q', val => {
+    if (val) history.replaceState(null, '', '#/s?q=' + encodeURIComponent(val));
+    else history.replaceState(null, '', '#/');
+    paintSearch($('#s-body'), val);
+  });
+  await loadProjects(false);
+  const ps = state.projects?.projects || [];
+  await Promise.all(ps.map(p => state.manifests[p.id] ? null : loadManifest(p)));
+  paintSearch($('#s-body'), q);
+}
+
+function paintSearch(body, q) {
+  if (!q) {
+    body.innerHTML = stateHTML('🔍', t('search_hint'), '', '');
+    return;
+  }
+  const nq = norm(q);
+  const hits = allFiles().filter(({ p, f }) =>
+    norm(f.title).includes(nq) || norm(f.path).includes(nq) || norm(p.title).includes(nq));
+  if (!hits.length) {
+    body.innerHTML = stateHTML('🔍', t('empty_s'), q, `<button class="btn ghost" data-clearq>${t('clear')}</button>`);
+    $('[data-clearq]', body).onclick = () => { go('#/'); };
+    return;
+  }
+  body.innerHTML = `<div class="section-title">${hits.length} ${t('files_n')}</div>
+    <div class="files">${hits.slice(0, 200).map(({ p, f }) => `
+      <div class="frow" role="button" tabindex="0" data-p="${esc(p.id)}" data-path="${esc(f.path)}">
+        <span class="ftile ${f.type}">${ICON[f.type] || ICON.other}</span>
+        <span class="ftext"><span class="t">${esc(f.title)}</span><span class="p">${esc(p.title)} · ${esc(f.path)}</span></span>
+        <span class="fsize">${bytes(f.size)}</span>
+        <button class="fmenu" data-menu="${esc(f.path)}" aria-label="${esc(t('options'))}">${ICON.dots}</button>
+      </div>`).join('')}</div>`;
+  $$('.frow', body).forEach(row => {
+    const p = (state.projects.projects || []).find(x => x.id === row.dataset.p);
+    const f = (state.manifests[p.id]?.files || []).find(x => x.path === row.dataset.path);
+    if (!f) return;
+    row.addEventListener('click', e => { if (!e.target.closest('[data-menu]')) openFile(p, f); });
+    $('[data-menu]', row).addEventListener('click', e => { e.stopPropagation(); openMenu(p, f); });
+  });
+}
+
+function renderSettings(view) {
+  document.title = t('title_settings');
+  view.innerHTML = bar(t('settings'), '', '#/', '') + `<main>
+    <div class="set-card">
+      <div class="set-row"><span class="lab">${t('theme')}</span>
+        <span class="seg" data-seg="theme">
+          ${['ink', 'night', 'tile'].map(k => `<button data-v="${k}" aria-pressed="${state.prefs.theme === k}">${t(k)}</button>`).join('')}
+        </span></div>
+      <div class="set-row"><span class="lab">${t('lang')}</span>
+        <span class="seg" data-seg="lang">
+          <button data-v="ar" aria-pressed="${LANG() === 'ar'}">العربية</button>
+          <button data-v="en" aria-pressed="${LANG() === 'en'}">English</button>
+          <button data-v="fr" aria-pressed="${LANG() === 'fr'}">Français</button>
+        </span></div>
+      <div class="set-row"><span class="lab">${t('size')}</span>
+        <span class="seg" data-seg="scale">
+          ${[['0.94', t('small')], ['1', t('normal')], ['1.08', t('big')]].map(([v, l]) => `<button data-v="${v}" aria-pressed="${String(state.prefs.scale) === v}">${l}</button>`).join('')}
+        </span></div>
+    </div>
+    <div class="set-card">
+      <button class="set-row" style="width:100%" data-act="refresh"><span class="lab">${t('refresh')}<span class="hint">${(state.projects?.projects || []).length} ${t('projects_n')} · ${(state.projects?.projects || []).reduce((a, p) => a + (p.count || 0), 0)} ${t('files_n')}</span></span>${ICON.refresh}</button>
+      <button class="set-row" style="width:100%" data-act="clearcache"><span class="lab">${t('clear_cache')}<span class="hint">${t('index_of')}</span></span>${ICON.close}</button>
+    </div>
+    <div class="set-card">
+      <a class="set-row" style="width:100%;text-decoration:none" href="download/khazna-${VERSION}.apk"><span class="lab">${t('get_apk')}<span class="hint ltr">APK · ${VERSION}</span></span>${ICON.down}</a>
+    </div>
+    <div class="about">
+      <div class="mark">✻</div>
+      <div>${t('app')} — ${t('ver')} ${VERSION}</div>
+      <div style="margin-top:6px">${t('about_txt')}</div>
+    </div>
+  </main>`;
+  wireNav(view);
+  $$('.seg', view).forEach(seg => {
+    const key = seg.dataset.seg;
+    $$('button', seg).forEach(b => b.onclick = () => {
+      state.prefs[key] = key === 'scale' ? parseFloat(b.dataset.v) : b.dataset.v;
+      LS.set('khazna.' + key, state.prefs[key]);
+      applyPrefs();
+      render();
+    });
+  });
+  $('[data-act="refresh"]', view).onclick = async () => {
+    await loadProjects(true);
+    for (const p of (state.projects?.projects || [])) await loadManifest(p, true);
+    toast(t('refreshed'));
+  };
+  $('[data-act="clearcache"]', view).onclick = () => {
+    Object.keys(localStorage).filter(k => k.startsWith('khazna.')).forEach(k => LS.del(k));
+    toast(t('cache_cleared'));
+  };
+}
+
+function stateHTML(glyph, title, sub, action) {
+  return `<div class="state"><div class="glyph">${glyph}</div><h3>${esc(title)}</h3>${sub ? `<p class="ltr" style="direction:rtl">${esc(sub)}</p>` : ''}${action || ''}</div>`;
+}
+
+/* ---------------- search wiring ---------------- */
+function wireSearch(id, onInput) {
+  const input = $('#' + id);
+  if (!input) return;
+  const clear = $(`[data-clear="${id}"]`);
+  const sync = () => { if (clear) clear.hidden = !input.value; };
+  input.addEventListener('input', () => { sync(); onInput(input.value.trim()); });
+  if (clear) clear.onclick = () => { input.value = ''; sync(); onInput(''); input.focus(); };
+  sync();
+}
+
+function wireNav(scope) {
+  $$('[data-nav]', scope).forEach(b => b.onclick = () => go(b.dataset.nav));
+}
+
+/* ---------------- file actions ---------------- */
+function openFile(project, file) {
+  if (file.type === 'audio') {
+    const group = (state.manifests[project.id]?.files || []).filter(f => f.type === 'audio' && (f.group || '') === (file.group || ''));
+    playQueue(project, group, group.findIndex(f => f.path === file.path));
+    return;
+  }
+  if (file.type === 'image') {
+    const group = (state.manifests[project.id]?.files || []).filter(f => f.type === 'image' && (f.group || '') === (file.group || ''));
+    openViewer(project, group, group.findIndex(f => f.path === file.path));
+    return;
+  }
+  openMenu(project, file);
+}
+
+function openMenu(project, file) {
+  const url = urlOf(project, file);
+  const items = [];
+  if (file.type === 'audio') {
+    items.push(['play', ICON.play, t('play')]);
+    const cur = state.audio.queue[state.audio.i];
+    if (cur && cur.path === file.path) { items.push(['back15', ICON.prev, t('minus15')]); items.push(['fwd15', ICON.next, t('plus15')]); }
+  }
+  if (file.type === 'image') items.push(['open', ICON.image, t('open')]);
+  items.push(['download', ICON.down, t('download')]);
+  items.push(['copy', ICON.link, t('copy')]);
+  if (navigator.share) items.push(['share', ICON.share, t('share')]);
+  items.push(['ext', ICON.ext, t('open_site')]);
+
+  $('#sheet').innerHTML = `<div class="sheet-handle"></div>
+    <div class="sheet-head"><h3>${esc(file.title)}</h3><div class="p">${esc(file.path)}</div>
+      <div class="p" style="direction:rtl;text-align:start">${bytes(file.size)} · ${esc(project.title)}</div></div>
+    ${items.map(([k, ic, lab]) => `<button class="sheet-item" data-a="${k}">${ic}${lab}</button>`).join('')}`;
+  showSheet(true);
+  $$('.sheet-item', $('#sheet')).forEach(b => b.onclick = () => {
+    hideSheet();
+    const a = b.dataset.a;
+    if (a === 'play') openFile(project, file);
+    if (a === 'open') openViewer(project, [file], 0);
+    if (a === 'download') downloadFile(project, file);
+    if (a === 'copy') copyText(url);
+    if (a === 'share') navigator.share({ title: file.title, url }).catch(() => {});
+    if (a === 'ext') window.open(url, '_blank', 'noopener');
+    if (a === 'back15') { const el = au(); el.currentTime = Math.max(0, el.currentTime - 15); }
+    if (a === 'fwd15') { const el = au(); el.currentTime = Math.min(el.duration || 0, el.currentTime + 15); }
+  });
+}
+
+function showSheet(on) {
+  $('#sheet').classList.toggle('on', on);
+  $('#scrim').classList.toggle('on', on);
+}
+function hideSheet() { showSheet(false); }
+
+function toast(msg) {
+  const el = $('#toast');
+  $('.box', el).textContent = msg;
+  el.classList.add('on');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('on'), 2400);
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(t('copied'));
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(t('copied')); } catch (_) { toast(text); }
+    ta.remove();
+  }
+}
+
+function safeName(file) {
+  return (file.title || file.path.split('/').pop()).replace(/[\\/:*?"<>|]+/g, '-').slice(0, 80) +
+    (file.path.match(/\.[a-z0-9]+$/i)?.[0] || '');
+}
+
+async function downloadFile(project, file) {
+  const url = urlOf(project, file);
+  if (window.KhaznaAndroid && window.KhaznaAndroid.download) {
+    window.KhaznaAndroid.download(url, safeName(file));
+    toast(t('downloaded'));
+    return;
+  }
+  toast(t('loading'));
+  try {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = safeName(file);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(t('downloaded'));
+  } catch (e) {
+    window.open(url, '_blank', 'noopener');
+    toast(t('dl_browser'));
+  }
+}
+
+/* ---------------- audio ---------------- */
+const au = () => $('#au');
+
+function playQueue(project, queue, i) {
+  state.audio.queue = queue; state.audio.i = i; state.audio.project = project;
+  loadTrack();
+  $('#player').classList.add('on');
+  document.body.style.paddingBottom = '92px';
+}
+
+function loadTrack(autoplay = true) {
+  const { queue, i, project } = state.audio;
+  const f = queue[i];
+  if (!f) return;
+  const a = au();
+  a.src = urlOf(project, f);
+  const saved = LS.get('khazna.pos.' + f.path, 0);
+  a.currentTime = 0;
+  paintPlayer();
+  if (autoplay) {
+    a.play().catch(() => {});
+    if (saved > 3) a.addEventListener('loadedmetadata', () => { a.currentTime = saved; }, { once: true });
+  }
+  if ('mediaSession' in navigator) {
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: f.title, artist: project.title, album: f.group || ''
+    });
+    navigator.mediaSession.setActionHandler('play', () => a.play());
+    navigator.mediaSession.setActionHandler('pause', () => a.pause());
+    navigator.mediaSession.setActionHandler('previoustrack', () => step(-1));
+    navigator.mediaSession.setActionHandler('nexttrack', () => step(1));
+    navigator.mediaSession.setActionHandler('seekbackward', () => { a.currentTime = Math.max(0, a.currentTime - 15); });
+    navigator.mediaSession.setActionHandler('seekforward', () => { a.currentTime = Math.min(a.duration || 0, a.currentTime + 15); });
+  }
+  $$('.frow').forEach(r => r.classList.toggle('playing', r.dataset.path === f.path));
+}
+
+function paintPlayer() {
+  const { queue, i, project } = state.audio;
+  const f = queue[i];
+  if (!f) return;
+  $('#p-title').textContent = f.title;
+  $('#p-sub').textContent = `${project.title} · ${i + 1}/${queue.length}`;
+  $('#p-play').innerHTML = au().paused ? ICON.play : ICON.pause;
+  $('#p-prev').disabled = i <= 0;
+  $('#p-next').disabled = i >= queue.length - 1;
+  $('#p-speed').textContent = au().playbackRate + '×';
+}
+
+function step(d) {
+  const n = state.audio.i + d;
+  if (n < 0 || n >= state.audio.queue.length) return;
+  state.audio.i = n;
+  loadTrack();
+}
+
+function initPlayer() {
+  const a = au();
+  a.addEventListener('timeupdate', () => {
+    const f = state.audio.queue[state.audio.i];
+    if (!f) return;
+    $('#p-cur').textContent = fmtTime(a.currentTime);
+    $('#p-dur').textContent = fmtTime(a.duration);
+    if (!a.seeking && a.duration) $('#p-seek').value = Math.round(a.currentTime / a.duration * 1000);
+    if (Math.floor(a.currentTime) % 5 === 0) LS.set('khazna.pos.' + f.path, Math.floor(a.currentTime));
+  });
+  a.addEventListener('play', paintPlayer);
+  a.addEventListener('pause', paintPlayer);
+  a.addEventListener('ended', () => { if (state.audio.i < state.audio.queue.length - 1) step(1); else paintPlayer(); });
+  $('#p-play').onclick = () => { a.paused ? a.play() : a.pause(); };
+  $('#p-prev').onclick = () => step(-1);
+  $('#p-next').onclick = () => step(1);
+  $('#p-seek').oninput = e => { if (a.duration) a.currentTime = e.target.value / 1000 * a.duration; };
+  $('#p-speed').onclick = () => {
+    const rates = [1, 1.25, 1.5, 2, 0.75];
+    const next = rates[(rates.indexOf(a.playbackRate) + 1) % rates.length];
+    a.playbackRate = next;
+    LS.set('khazna.rate', next);
+    paintPlayer();
+  };
+  a.playbackRate = LS.get('khazna.rate', 1);
+  $('#p-close').onclick = () => { a.pause(); $('#player').classList.remove('on'); document.body.style.paddingBottom = ''; };
+  const pm = $('#p-menu'); if (pm) pm.onclick = () => { const f = state.audio.queue[state.audio.i]; if (f) openMenu(state.audio.project, f); };
+}
+
+/* ---------------- image viewer ---------------- */
+const viewer = { list: [], i: 0, project: null, zoom: 1 };
+function openViewer(project, list, i) {
+  viewer.list = list; viewer.i = i; viewer.project = project; viewer.zoom = 1;
+  $('#viewer').classList.add('on');
+  paintViewer();
+}
+function paintViewer() {
+  const f = viewer.list[viewer.i];
+  if (!f) return;
+  $('#v-img').src = urlOf(viewer.project, f);
+  $('#v-img').style.transform = 'scale(1)';
+  viewer.zoom = 1;
+  $('#v-title').textContent = f.title;
+  $('#v-meta').textContent = `${viewer.i + 1} / ${viewer.list.length} · ${bytes(f.size)}`;
+  $('#v-prev').disabled = viewer.i <= 0;
+  $('#v-next').disabled = viewer.i >= viewer.list.length - 1;
+}
+function initViewer() {
+  $('#v-close').onclick = () => $('#viewer').classList.remove('on');
+  $('#v-prev').onclick = () => { if (viewer.i > 0) { viewer.i--; paintViewer(); } };
+  $('#v-next').onclick = () => { if (viewer.i < viewer.list.length - 1) { viewer.i++; paintViewer(); } };
+  $('#v-dl').onclick = () => downloadFile(viewer.project, viewer.list[viewer.i]);
+  $('#v-copy').onclick = () => copyText(urlOf(viewer.project, viewer.list[viewer.i]));
+  const img = $('#v-img');
+  img.addEventListener('dblclick', () => {
+    viewer.zoom = viewer.zoom > 1 ? 1 : 2.2;
+    img.style.transform = `scale(${viewer.zoom})`;
+  });
+  let sx = 0, sy = 0, moved = false;
+  const stage = $('#viewer .stage');
+  stage.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; moved = false; }, { passive: true });
+  stage.addEventListener('touchmove', e => { if (Math.abs(e.touches[0].clientX - sx) > 12) moved = true; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (viewer.zoom > 1) return;
+    const dx = e.changedTouches[0].clientX - sx;
+    const dy = e.changedTouches[0].clientY - sy;
+    if (!moved && Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+    if (Math.abs(dy) > 120 && Math.abs(dx) < 80) { $('#viewer').classList.remove('on'); return; }
+    if (Math.abs(dx) > 55) { dx < 0 ? $('#v-next').click() : $('#v-prev').click(); }
+  }, { passive: true });
+}
+
+/* ---------------- chrome labels (static markup) ---------------- */
+function paintChrome() {
+  const set = (sel, text) => { const el = $(sel); if (el) el.setAttribute('aria-label', text); };
+  set('#player', t('player'));
+  set('#p-prev', t('prev'));
+  set('#p-play', t('play'));
+  set('#p-next', t('next'));
+  set('#p-seek', t('seek'));
+  set('#p-speed', t('speed'));
+  set('#p-close', t('close_player'));
+  set('#v-close', t('close'));
+  set('#v-prev', t('prev'));
+  set('#v-next', t('next'));
+  set('#v-dl', t('download'));
+  set('#v-copy', t('copy'));
+}
+
+/* ---------------- prefs ---------------- */
+function applyPrefs() {
+  document.documentElement.dataset.theme = state.prefs.theme;
+  document.documentElement.style.setProperty('--scale', state.prefs.scale);
+  document.documentElement.lang = LANG();
+  document.documentElement.dir = LANG() === 'ar' ? 'rtl' : 'ltr';
+  document.title = t('title_home');
+  paintChrome();
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  const qs = new URLSearchParams(location.search);
+  const forced = qs.get('lang');
+  if (forced && LANGS.indexOf(forced) >= 0) {
+    state.prefs.lang = forced;
+    LS.set('khazna.lang', forced);
+  }
+  applyPrefs();
+  loadProjects(false).then(() => { if (state.route.name === 'settings') render(); });
+  initPlayer();
+  initViewer();
+  $('#scrim').onclick = hideSheet;
+  document.addEventListener('click', e => {
+    const nav = e.target.closest('[data-nav]');
+    if (nav) { e.preventDefault(); go(nav.dataset.nav); }
+  });
+  window.addEventListener('hashchange', () => { window.scrollTo(0, 0); render(); });
+  window.addEventListener('online', () => { loadProjects(true).then(render); });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { hideSheet(); $('#viewer').classList.remove('on'); }
+  });
+  render();
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+}
+document.addEventListener('DOMContentLoaded', boot);

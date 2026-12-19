@@ -1,0 +1,292 @@
+{
+ "v": 1,
+ "id": "raff-books",
+ "title": "مكتبة الكتب",
+ "domain": "raff-books.surge.sh",
+ "baseUrl": "https://raff-books.surge.sh/",
+ "generatedAt": "2026-12-19T16:10:01Z",
+ "count": 35,
+ "totalBytes": 238430725,
+ "files": [
+  {
+   "path": "books/catalog.json",
+   "size": 906,
+   "type": "data",
+   "mime": "application/json",
+   "title": "كتالوج الكتب",
+   "group": "مكتبة الكتب"
+  },
+  {
+   "path": "books/alam1347-j1/book.json",
+   "size": 1060376,
+   "type": "data",
+   "mime": "application/json",
+   "title": "نص الكتاب والتوقيت — العام الذي بدّل العالم",
+   "group": "مكتبة الكتب"
+  },
+  {
+   "path": "books/alam1347-j1/cover.jpg",
+   "size": 839390,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "غلاف — العام الذي بدّل العالم",
+   "group": "مكتبة الكتب"
+  },
+  {
+   "path": "books/alam1347-j1/manifest.json",
+   "size": 4937,
+   "type": "data",
+   "mime": "application/json",
+   "title": "بيانات إضافية للكتاب",
+   "group": "مكتبة الكتب"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-0.mp3",
+   "size": 20624685,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 0",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-1.mp3",
+   "size": 13986669,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 1",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-10.mp3",
+   "size": 15927021,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 10",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-11.mp3",
+   "size": 20750637,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 11",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-12.mp3",
+   "size": 20827245,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 12",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-13.mp3",
+   "size": 15965805,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 13",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-14.mp3",
+   "size": 10931949,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 14",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-2.mp3",
+   "size": 13934829,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 2",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-3.mp3",
+   "size": 14336877,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 3",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-4.mp3",
+   "size": 12298989,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 4",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-5.mp3",
+   "size": 14110317,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 5",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-6.mp3",
+   "size": 14099757,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 6",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-7.mp3",
+   "size": 14258733,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 7",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-8.mp3",
+   "size": 12216045,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 8",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/aud/alam1347-j1/section-9.mp3",
+   "size": 13981485,
+   "type": "audio",
+   "mime": "audio/mpeg",
+   "title": "الصوت — المقطع 9",
+   "group": "صوت — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-01.jpg",
+   "size": 528717,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 1",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-03.jpg",
+   "size": 445910,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 3",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-06.jpg",
+   "size": 487011,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 6",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-08.jpg",
+   "size": 479695,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 8",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-11.jpg",
+   "size": 400409,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 11",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-13.jpg",
+   "size": 396140,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 13",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-16.jpg",
+   "size": 406443,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 16",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-19.jpg",
+   "size": 371563,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 19",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-22.jpg",
+   "size": 350414,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 22",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-24.jpg",
+   "size": 749500,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 24",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-27.jpg",
+   "size": 489907,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 27",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-30.jpg",
+   "size": 420558,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 30",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-33.jpg",
+   "size": 430929,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 33",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-36.jpg",
+   "size": 54869,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 36",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/alam1347-j1/book/alam1347-j1-plate-38.jpg",
+   "size": 423896,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "لوحة 38",
+   "group": "لوحات — العام الذي بدّل العالم"
+  },
+  {
+   "path": "books/tariq-aldhahab-1/cover.jpg",
+   "size": 1838112,
+   "type": "image",
+   "mime": "image/jpeg",
+   "title": "غلاف — طريق الذهب",
+   "group": "مكتبة الكتب"
+  }
+ ]
+}
