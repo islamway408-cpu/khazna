@@ -3,7 +3,7 @@
    No framework, no build step. */
 'use strict';
 
-const VERSION = '1.0.5';
+const VERSION = '1.0.6';
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const COLL = new Intl.Collator('ar', { numeric: true, sensitivity: 'base' });
@@ -146,6 +146,14 @@ function fmtDate(iso) {
 function fmtTime(s) {
   if (!isFinite(s)) return '0:00';
   const m = Math.floor(s / 60), x = Math.floor(s % 60);
+  return m + ':' + String(x).padStart(2, '0');
+}
+/* durations are shown rounded to the nearest second, the way players do;
+   playback position stays floored so it never reads ahead of the audio */
+function fmtDur(s) {
+  if (!isFinite(s) || s <= 0) return '0:00';
+  const t = Math.round(s);
+  const m = Math.floor(t / 60), x = t % 60;
   return m + ':' + String(x).padStart(2, '0');
 }
 function esc(s) {
@@ -555,7 +563,7 @@ function rowHTML(project, f) {
   return `<div class="frow" role="button" tabindex="0" data-path="${esc(f.path)}" aria-label="${esc((STR[LANG()].a11y_file || STR.ar.a11y_file)(f.title, t(f.type) || f.type, bytes(f.size)))}">
     <span class="ftile ${f.type}">${ICON[f.type] || ICON.other}</span>
     <span class="ftext"><span class="t">${esc(f.title)}</span><span class="p">${esc(f.path)}</span></span>
-    <span class="fsize">${f.dur ? `<span class="dur num">${fmtTime(f.dur)}</span> · ` : ''}${bytes(f.size)}</span>
+    <span class="fsize">${f.dur ? `<span class="dur num">${fmtDur(f.dur)}</span> · ` : ''}${bytes(f.size)}</span>
     <button class="fmenu" data-menu="${esc(f.path)}" aria-label="${esc(t('options'))}">${ICON.dots}</button>
   </div>`;
 }
@@ -610,7 +618,7 @@ function paintSearch(body, q) {
       <div class="frow" role="button" tabindex="0" data-p="${esc(p.id)}" data-path="${esc(f.path)}">
         <span class="ftile ${f.type}">${ICON[f.type] || ICON.other}</span>
         <span class="ftext"><span class="t">${esc(f.title)}</span><span class="p">${esc(p.title)} · ${esc(f.path)}</span></span>
-        <span class="fsize">${f.dur ? `<span class="dur num">${fmtTime(f.dur)}</span> · ` : ''}${bytes(f.size)}</span>
+        <span class="fsize">${f.dur ? `<span class="dur num">${fmtDur(f.dur)}</span> · ` : ''}${bytes(f.size)}</span>
         <button class="fmenu" data-menu="${esc(f.path)}" aria-label="${esc(t('options'))}">${ICON.dots}</button>
       </div>`).join('')}</div>`;
   $$('.frow', body).forEach(row => {
@@ -859,7 +867,7 @@ function initPlayer() {
     const f = state.audio.queue[state.audio.i];
     if (!f) return;
     $('#p-cur').textContent = fmtTime(a.currentTime);
-    $('#p-dur').textContent = fmtTime(a.duration);
+    $('#p-dur').textContent = fmtDur(a.duration);
     if (!a.seeking && a.duration) $('#p-seek').value = Math.round(a.currentTime / a.duration * 1000);
     if (Math.floor(a.currentTime) % 5 === 0) LS.set('khazna.pos.' + f.path, Math.floor(a.currentTime));
   });

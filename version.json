@@ -1,7 +1,7 @@
 {
-  "versionCode": 6,
-  "versionName": "1.0.5",
-  "url": "https://raff-khazna.surge.sh/download/khazna-1.0.5.apk",
-  "notes": "1.0.5: شاشة تحميل كتبان دغيا فبلاصة الصفحة البيضا، وإلا التطبيق ما قدرش يحمل كيبان «تعذر التحميل» مع زر إعادة المحاولة.",
+  "versionCode": 7,
+  "versionName": "1.0.6",
+  "url": "https://raff-khazna.surge.sh/download/khazna-1.0.6.apk",
+  "notes": "1.0.6: الصوت الجديد ديال «سطح النجوم — الكتاب الأول» (35:52) ولّى فبلاصة القديم، بنفس الصوت ديال الكتاب 2 و3.",
   "publishedAt": "2026-12-19"
 }

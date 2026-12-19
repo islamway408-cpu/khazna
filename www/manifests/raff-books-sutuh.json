@@ -4,9 +4,9 @@
  "title": "مكتبة الكتب — سطح النجوم",
  "domain": "raff-books-sutuh.surge.sh",
  "baseUrl": "https://raff-books-sutuh.surge.sh/",
- "generatedAt": "2026-12-19T17:35:43Z",
+ "generatedAt": "2026-12-19T18:22:18Z",
  "count": 13,
- "totalBytes": 22158274,
+ "totalBytes": 19277506,
  "files": [
   {
    "path": "books/catalog.json",
@@ -42,12 +42,12 @@
   },
   {
    "path": "books/sutuh-1/aud/sutuh-1.mp3",
-   "size": 15792045,
+   "size": 12911277,
    "type": "audio",
    "mime": "audio/mpeg",
    "title": "1: سطح النجوم — الصوت",
    "group": "1: سطح النجوم",
-   "dur": 1973.95
+   "dur": 2151.78
   },
   {
    "path": "books/sutuh-1/images/s1.jpg",

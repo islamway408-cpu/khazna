@@ -1,6 +1,6 @@
 {
  "v": 2,
- "generatedAt": "2026-12-19T17:36:06Z",
+ "generatedAt": "2026-12-19T18:22:35Z",
  "projects": [
   {
    "id": "raff-books",
@@ -79,8 +79,8 @@
    "mirror": "manifests/raff-books-sutuh.json",
    "cover": "https://raff-books-sutuh.surge.sh/books/sutuh-1/cover.jpg",
    "count": 13,
-   "totalBytes": 22158274,
-   "generatedAt": "2026-12-19T17:35:43Z",
+   "totalBytes": 19277506,
+   "generatedAt": "2026-12-19T18:22:35Z",
    "books": [
     {
      "id": "sutuh-1",
@@ -90,7 +90,7 @@
      "cover": "https://raff-books-sutuh.surge.sh/books/sutuh-1/cover.jpg",
      "prefix": "books/sutuh-1/",
      "count": 12,
-     "bytes": 22157830,
+     "bytes": 19277506,
      "kinds": {
       "epub": 1,
       "pdf": 1,
