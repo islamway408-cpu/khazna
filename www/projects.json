@@ -1,5 +1,5 @@
 {
- "v": 2,
+ "v": 3,
  "generatedAt": "2026-12-19T18:22:35Z",
  "projects": [
   {
@@ -116,24 +116,67 @@
    "generatedAt": "2026-12-19T17:12:42Z",
    "books": [
     {
-     "id": "tariq",
-     "title": "طريق الذهب",
-     "subtitle": "عشر حلقات — من سجلماسة إلى العودة",
+     "id": "tariq-j1",
+     "title": "طريق الذهب — الجزء الأول",
+     "subtitle": "المقدمة والفصول 1–3 · سجلماسة، تغازة، الملح",
      "author": "يوسف البوخاري",
-     "cover": "https://raff-books-tariq.surge.sh/books/tariq/cover.jpg",
-     "prefix": "books/tariq/",
-     "count": 18,
-     "bytes": 187223122,
+     "cover": "https://raff-books.surge.sh/books/tariq-j1/cover.jpg?v=v1",
+     "prefix": "books/tariq-j1/",
+     "count": 6,
+     "bytes": 48509938,
      "kinds": {
-      "epub": 1,
-      "pdf": 1,
-      "image": 3,
-      "archive": 1,
-      "audio": 12
+      "image": 1,
+      "audio": 4
      },
      "missing": [],
-     "series": null,
-     "order": null
+     "series": "طريق الذهب",
+     "order": 1,
+     "dynamic": true,
+     "audioHost": "raff-books-tariq.surge.sh",
+     "coverSize": 1838112,
+     "textSize": 97949
+    },
+    {
+     "id": "tariq-j2",
+     "title": "طريق الذهب — الجزء الثاني",
+     "subtitle": "الفصول 4–6 · الليل دليل، البير، ولاتة",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books.surge.sh/books/tariq-j2/cover.jpg?v=v1",
+     "prefix": "books/tariq-j2/",
+     "count": 5,
+     "bytes": 43780465,
+     "kinds": {
+      "image": 1,
+      "audio": 3
+     },
+     "missing": [],
+     "series": "طريق الذهب",
+     "order": 2,
+     "dynamic": true,
+     "audioHost": "raff-books-tariq.surge.sh",
+     "coverSize": 1992457,
+     "textSize": 84352
+    },
+    {
+     "id": "tariq-j3",
+     "title": "طريق الذهب — الجزء الثالث",
+     "subtitle": "الفصول 7–10 · الذهب، تمبكتو، النيجر، العودة",
+     "author": "يوسف البوخاري",
+     "cover": "https://raff-books.surge.sh/books/tariq-j3/cover.jpg?v=v1",
+     "prefix": "books/tariq-j3/",
+     "count": 6,
+     "bytes": 54320452,
+     "kinds": {
+      "image": 1,
+      "audio": 4
+     },
+     "missing": [],
+     "series": "طريق الذهب",
+     "order": 3,
+     "dynamic": true,
+     "audioHost": "raff-books-tariq.surge.sh",
+     "coverSize": 1992383,
+     "textSize": 105625
     }
    ]
   },

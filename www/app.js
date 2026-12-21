@@ -20,6 +20,8 @@ const state = {
   projectsTs: 0,
   manifests: {},          // id -> manifest
   manifestsTs: {},        // id -> ms
+  catalog: null,          // live book catalog from raff-books
+  bookFiles: {},          // bookId -> files read from the book's own book.json
   loading: false,
   error: null,
   route: { name: 'home' },
@@ -166,6 +168,7 @@ function norm(s) {
     .replace(/\s+/g, ' ').trim();
 }
 function urlOf(project, file) {
+  if (file.url) return file.url;   // a file that lives on another host (audio, or a book read from the catalog)
   return project.baseUrl + file.path.split('/').map(encodeURIComponent).join('/');
 }
 
@@ -248,12 +251,172 @@ async function loadManifest(project, force) {
   }
 }
 
+/* ---------------- the live book catalog ----------------
+   The list of books is not written anywhere in this app: it is read from the
+   catalog the books themselves publish, on every open. A new book shows up
+   here the moment it lands on raff-books, with no rebuild of this app.
+   projects.json still says where each project lives and what files it holds;
+   it no longer decides which books exist. */
+const CATALOG_URL = 'https://raff-books.surge.sh/books/catalog.json';
+const BOOKS_BASE = 'https://raff-books.surge.sh/books/';
+const SERIES = 'أعوام بدّلت العالم';
+const BOOK_TTL = 6 * 60 * 60 * 1000;   // a book's own file list is re-read at most every 6 h
+
+async function loadCatalog() {
+  try {
+    const d = await getJSON(CATALOG_URL + '?t=' + Date.now(), 12000);
+    if (d && Array.isArray(d.books)) {
+      state.catalog = d;
+      LS.set('khazna.catalog', { ts: Date.now(), d });
+    }
+  } catch (e) {
+    // no network or no CORS: the last catalog we saw still lists the books
+    if (!state.catalog) { const c = LS.get('khazna.catalog', null); if (c && c.d) state.catalog = c.d; }
+  }
+  return state.catalog;
+}
+
+function coverUrl(cb) {
+  if (!cb || !cb.cover) return '';
+  const q = cb.coverVer ? '?v=' + encodeURIComponent(cb.coverVer) : '';
+  return BOOKS_BASE + encodeURIComponent(cb.id) + '/' + String(cb.cover).split('/').map(encodeURIComponent).join('/') + q;
+}
+
+function partNo(id) {
+  const m = /-j(\d+)$/.exec(String(id || ''));
+  return m ? parseInt(m[1], 10) : 0;
+}
+
+function catalogBook(cb) {
+  return {
+    id: cb.id, title: cb.title || cb.id, subtitle: cb.subtitle || '', author: cb.author || '',
+    cover: coverUrl(cb), prefix: 'books/' + cb.id + '/',
+    count: (cb.sections || 0) + 2,          // refined from the book's own book.json
+    bytes: cb.size || 0, kinds: {}, missing: [],
+    series: SERIES, order: partNo(cb.id), dynamic: true,
+    textSize: cb.textSize || 0, coverSize: cb.coverSize || 0, audioHost: cb.audioHost || ''
+  };
+}
+
+function mergeCatalog(projects) {
+  const cat = state.catalog;
+  if (!cat || !Array.isArray(cat.books) || !projects) return false;
+  const ps = projects.projects || [];
+  let host = ps.find(p => String(p.domain || '').replace(/^https?:\/\//, '').replace(/\/$/, '') === 'raff-books.surge.sh');
+  if (!host) {
+    host = { id: 'raff-books', title: 'مكتبة الكتب', domain: 'raff-books.surge.sh', baseUrl: 'https://raff-books.surge.sh/', books: [], count: 0, totalBytes: 0 };
+    ps.push(host);
+  }
+  if (!host.books) host.books = [];
+  const byId = {};
+  ps.forEach(p => (p.books || []).forEach(b => { byId[b.id] = { p, b }; }));
+  if (!host.__extra) {          // what the project holds outside its books (catalog.json …)
+    let ec = host.count || 0, eb = host.totalBytes || 0;
+    host.books.forEach(b => { ec -= b.count || 0; eb -= b.bytes || 0; });
+    host.__extra = { count: Math.max(0, ec), bytes: Math.max(0, eb) };
+  }
+  let changed = false;
+  cat.books.forEach(cb => {
+    if (!cb || !cb.id) return;
+    const hit = byId[cb.id];
+    if (hit) {                  // a book we already list: refresh what the catalog owns
+      const b = hit.b;
+      if (cb.title && b.title !== cb.title) { b.title = cb.title; changed = true; }
+      if (cb.subtitle && b.subtitle !== cb.subtitle) { b.subtitle = cb.subtitle; changed = true; }
+      const c = coverUrl(cb);
+      if (c && b.cover !== c) { b.cover = c; changed = true; }
+      if (!b.series && partNo(cb.id)) { b.series = SERIES; b.order = partNo(cb.id); changed = true; }
+      return;
+    }
+    const b = catalogBook(cb);
+    host.books.push(b);
+    byId[b.id] = { p: host, b };
+    changed = true;
+  });
+  if (changed) recountHost(host);
+  return changed;
+}
+
+function recountHost(host) {
+  if (!host || !host.books) return;
+  const x = host.__extra || { count: 0, bytes: 0 };
+  host.count = x.count + host.books.reduce((a, b) => a + (b.count || 0), 0);
+  host.totalBytes = x.bytes + host.books.reduce((a, b) => a + (b.bytes || 0), 0);
+  if (!host.cover && host.books[0]) host.cover = host.books[0].cover;
+}
+
+/* a book's own book.json says which files it has: text, cover, every audio part */
+function bookFilesFromBook(book, d) {
+  const out = [];
+  const base = BOOKS_BASE + encodeURIComponent(book.id) + '/';
+  const g = book.title;
+  const sections = (d && Array.isArray(d.sections)) ? d.sections : [];
+  const aud = (d && Array.isArray(d.audioFiles)) ? d.audioFiles : [];
+  const host = (d && d.audioHost) || book.audioHost;
+  out.push({ path: 'books/' + book.id + '/book.json', size: book.textSize || 0, type: 'data',
+    mime: 'application/json', title: 'نص الكتاب والتوقيت', group: g, url: base + 'book.json' });
+  out.push({ path: 'books/' + book.id + '/cover.jpg', size: book.coverSize || 0, type: 'image',
+    mime: 'image/jpeg', title: t('s_cover'), group: g, url: base + 'cover.jpg' });
+  aud.forEach((a, i) => {
+    const p = a.p || '';
+    if (!p || !host) return;
+    const m = /-c(\d+)(?:-([a-z]))?\.mp3$/i.exec(p);
+    let title = 'المقطع ' + i;
+    if (sections.length === aud.length && sections[i] && sections[i].title) title = 'المقطع ' + i + ' — ' + sections[i].title;
+    else if (m && sections[+m[1]]) title = 'المقطع ' + i + ' — ' + sections[+m[1]].title + (m[2] ? ' (' + (m[2].toLowerCase() === 'a' ? 'أ' : 'ب') + ')' : '');
+    out.push({ path: p, size: a.size || 0, dur: a.dur, type: 'audio', mime: 'audio/mpeg', title,
+      group: g, url: 'https://' + host + '/' + p.split('/').map(encodeURIComponent).join('/') });
+  });
+  return out;
+}
+
+async function loadBookFiles(book, project, force) {
+  if (!book || !book.dynamic) return null;
+  if (!force && state.bookFiles[book.id]) return state.bookFiles[book.id];
+  const key = 'khazna.bk.' + book.id;
+  const cached = LS.get(key, null);
+  if (!force && cached && Array.isArray(cached.files) && Date.now() - (cached.ts || 0) < BOOK_TTL) {
+    state.bookFiles[book.id] = cached.files;
+    return cached.files;
+  }
+  try {
+    const d = await getJSON(BOOKS_BASE + encodeURIComponent(book.id) + '/book.json?t=' + Date.now(), 15000);
+    const files = bookFilesFromBook(book, d);
+    state.bookFiles[book.id] = files;
+    LS.set(key, { ts: Date.now(), files });
+    book.count = files.length;
+    book.bytes = files.reduce((a, f) => a + (f.size || 0), 0);
+    if (project) recountHost(project);
+    return files;
+  } catch (e) {
+    if (cached && Array.isArray(cached.files)) { state.bookFiles[book.id] = cached.files; return cached.files; }
+    return null;
+  }
+}
+
+function dynamicBooks() {
+  const out = [];
+  (state.projects?.projects || []).forEach(p => (p.books || []).forEach(b => { if (b.dynamic) out.push({ p, b }); }));
+  return out;
+}
+
+/* every file of a project, including the books it reads from the catalog */
+function projectFiles(project) {
+  const out = [];
+  const m = state.manifests[project.id];
+  if (m && Array.isArray(m.files)) out.push(...m.files);
+  (project.books || []).forEach(b => { if (b.dynamic && state.bookFiles[b.id]) out.push(...state.bookFiles[b.id]); });
+  return out;
+}
+
 function allFiles() {
   const out = [];
   (state.projects?.projects || []).forEach(p => {
     const m = state.manifests[p.id];
-    if (!m) return;
-    m.files.forEach(f => out.push({ p, f }));
+    if (m && Array.isArray(m.files)) m.files.forEach(f => out.push({ p, f }));
+    (p.books || []).forEach(b => {
+      if (b.dynamic && state.bookFiles[b.id]) state.bookFiles[b.id].forEach(f => out.push({ p, f }));
+    });
   });
   return out;
 }
@@ -366,6 +529,7 @@ async function renderHome(view) {
   wireSearch('q', q => go('#/s?q=' + encodeURIComponent(q)));
 
   await loadProjects(false);
+  if (state.projects) { await loadCatalog(); mergeCatalog(state.projects); }
   const body = $('#home-body');
   if (!state.projects) {
     body.innerHTML = stateHTML('⚠️', t('failed'), state.error || '', `<button class="btn" data-retry>${t('retry')}</button>`);
@@ -394,7 +558,7 @@ async function renderHome(view) {
 
   body.innerHTML = `
     ${cached ? `<div class="offline-bar">${esc(t('offline'))} · ${fmtDate(new Date(state.projectsTs).toISOString())}</div>` : ''}
-    <div class="slim"><span class="num">${books.length}</span> ${pl(books.length, 'books_n')} · <span class="num">${projs.length}</span> ${pl(projs.length, 'projects_n')} · <span class="num">${nFiles}</span> ${pl(nFiles, 'files_n')} · <span class="num">${bytes(nBytes)}</span></div>
+    <div class="slim">${slimHTML(books.length, projs.length)}</div>
     ${books.length ? `<div class="section-title">${t('my_books')}<span class="count num">${books.length}</span></div>
       <div class="shelf">${books.map(({ p, b }) => bookCard(p, b)).join('')}</div>` : ''}
     <div class="section-title">${t('my_projects')}<span class="count num">${projs.length}</span></div>
@@ -406,11 +570,42 @@ async function renderHome(view) {
   $('[data-refresh]')?.addEventListener('click', async (e) => {
     e.currentTarget.style.opacity = .4;
     await loadProjects(true);
+    await loadCatalog();
+    mergeCatalog(state.projects);
     for (const p of (state.projects?.projects || [])) await loadManifest(p, true);
+    for (const { p, b } of dynamicBooks()) await loadBookFiles(b, p, true);
     toast(t('refreshed'));
     render();
   });
   setTimeout(() => { ps.forEach(p => { if (!state.manifests[p.id]) loadManifest(p); }); }, 120);
+  setTimeout(refineCounts, 200);
+}
+
+/* the shelf paints at once from the catalog; each book's own list then fills in
+   the exact count and size without a reload */
+function refineCounts() {
+  const jobs = dynamicBooks().filter(({ b }) => !state.bookFiles[b.id]).map(({ p, b }) => loadBookFiles(b, p));
+  if (!jobs.length) return;
+  Promise.all(jobs).then(() => {
+    if (state.route.name !== 'home') return;
+    (state.projects?.projects || []).forEach(p => (p.books || []).forEach(b => {
+      const el = document.querySelector('[data-book="' + p.id + '/' + b.id + '"] .cm');
+      if (el) el.innerHTML = `<span class="num">${b.count}</span> ${pl(b.count, 'files_n')} · <span class="num">${bytes(b.bytes)}</span>`;
+    }));
+    const slim = document.querySelector('.slim');
+    const ps = state.projects?.projects || [];
+    if (slim) {
+      const nBooks = ps.reduce((a, p) => a + (p.books || []).length, 0);
+      slim.innerHTML = slimHTML(nBooks, ps.filter(p => !(p.books || []).length).length);
+    }
+  });
+}
+
+function slimHTML(nBooks, nProjs) {
+  const ps = state.projects?.projects || [];
+  const nFiles = ps.reduce((a, p) => a + (p.count || 0), 0);
+  const nBytes = ps.reduce((a, p) => a + (p.totalBytes || 0), 0);
+  return `<span class="num">${nBooks}</span> ${pl(nBooks, 'books_n')} · <span class="num">${nProjs}</span> ${pl(nProjs, 'projects_n')} · <span class="num">${nFiles}</span> ${pl(nFiles, 'files_n')} · <span class="num">${bytes(nBytes)}</span>`;
 }
 
 function bookCard(p, b) {
@@ -465,14 +660,19 @@ function sectionsOf(files) {
 }
 
 async function renderProject(view, id, bookId) {
+  if (!state.projects) await loadProjects(false);
+  if (state.projects && !state.catalog) { await loadCatalog(); mergeCatalog(state.projects); }
   const project = (state.projects?.projects || []).find(p => p.id === id);
   if (!project) {
-    if (!state.projects) { await loadProjects(false); return render(); }
-    view.innerHTML = bar(t('app'), '', '#/') + `<main>${stateHTML('⚠️', t('failed'), id, `<button class="btn" data-nav="#/">${t('retry')}</button>`)}</main>`;
+    view.innerHTML = bar(t('app'), '', '#/') + `<main>${stateHTML('⚠️', t('failed'), state.error || id, `<button class="btn" data-nav="#/">${t('retry')}</button>`)}</main>`;
     wireNav(view);
     return;
   }
   const book = bookId ? (project.books || []).find(b => b.id === bookId) : null;
+  // a project that holds catalog books: read their own lists so the counts are real, not estimated
+  const dyn = (project.books || []).filter(b => b.dynamic && (!bookId || b.id === bookId));
+  if (dyn.length) { await Promise.all(dyn.map(b => loadBookFiles(b, project))); recountHost(project); }
+  if (book && book.dynamic) await loadBookFiles(book, project);   // exact count, size and file list
   const title = book ? book.title : project.title;
   document.title = title + ' — ' + t('app');
 
@@ -503,12 +703,20 @@ async function renderProject(view, id, bookId) {
   $('[data-refresh]').onclick = async (e) => {
     e.currentTarget.style.opacity = .4;
     await loadManifest(project, true);
+    if (book && book.dynamic) await loadBookFiles(book, project, true);
     toast(t('refreshed'));
     render();
   };
 
-  const m = state.manifests[project.id] || await loadManifest(project, false);
+  const m = (book && book.dynamic)
+    ? { files: state.bookFiles[book.id] || [] }
+    : (state.manifests[project.id] || await loadManifest(project, false));
   const body = $('#proj-body');
+  if (book && book.dynamic && !(state.bookFiles[book.id] || []).length) {
+    body.innerHTML = stateHTML('⚠️', t('failed'), book.title, `<button class="btn" data-retry>${t('retry')}</button>`);
+    $('[data-retry]', body).onclick = async () => { await loadBookFiles(book, project, true); render(); };
+    return;
+  }
   if (!m) {
     body.innerHTML = stateHTML('⚠️', t('failed'), project.domain, `<button class="btn" data-retry>${t('retry')}</button>`);
     $('[data-retry]', body).onclick = async () => { await loadManifest(project, true); render(); };
@@ -518,6 +726,7 @@ async function renderProject(view, id, bookId) {
 }
 
 function filesFor(project, book) {
+  if (book && book.dynamic) return state.bookFiles[book.id] || [];
   const m = state.manifests[project.id];
   if (!m) return [];
   return book ? m.files.filter(f => f.path.startsWith(book.prefix)) : m.files;
@@ -553,10 +762,10 @@ function paintCollection(body, project, book, q) {
   if (head) $$('[data-book]', body).forEach(el => el.onclick = () => go('#/b/' + el.dataset.book));
   $('[data-clearq]', body)?.addEventListener('click', () => { const i = $('#pq'); if (i) i.value = ''; paintCollection(body, project, book, ''); });
   $$('.cimg', body).forEach(el => el.onclick = () => {
-    const f = (state.manifests[project.id]?.files || []).find(x => x.path === el.dataset.path);
+    const f = all.find(x => x.path === el.dataset.path);
     if (f) openViewer(project, [f], 0);
   });
-  wireRows(body, project);
+  wireRows(body, project, all);
 }
 
 function rowHTML(project, f) {
@@ -568,9 +777,10 @@ function rowHTML(project, f) {
   </div>`;
 }
 
-function wireRows(scope, project) {
+function wireRows(scope, project, files) {
+  const list = files || (state.manifests[project.id]?.files || []);
   $$('.frow', scope).forEach(row => {
-    const file = (state.manifests[project.id]?.files || []).find(f => f.path === row.dataset.path);
+    const file = list.find(f => f.path === row.dataset.path);
     if (!file) return;
     const open = () => openFile(project, file);
     row.addEventListener('click', e => { if (!e.target.closest('[data-menu]')) open(); });
@@ -595,8 +805,10 @@ async function renderSearch(view, q) {
     paintSearch($('#s-body'), val);
   });
   await loadProjects(false);
+  if (state.projects) { await loadCatalog(); mergeCatalog(state.projects); }
   const ps = state.projects?.projects || [];
   await Promise.all(ps.map(p => state.manifests[p.id] ? null : loadManifest(p)));
+  await Promise.all(dynamicBooks().map(({ p, b }) => state.bookFiles[b.id] ? null : loadBookFiles(b, p)));
   paintSearch($('#s-body'), q);
 }
 
@@ -606,7 +818,8 @@ function paintSearch(body, q) {
     return;
   }
   const nq = norm(q);
-  const hits = allFiles().filter(({ p, f }) =>
+  const all = allFiles();
+  const hits = all.filter(({ p, f }) =>
     norm(f.title).includes(nq) || norm(f.path).includes(nq) || norm(p.title).includes(nq));
   if (!hits.length) {
     body.innerHTML = stateHTML('🔍', t('empty_s'), q, `<button class="btn ghost" data-clearq>${t('clear')}</button>`);
@@ -623,8 +836,8 @@ function paintSearch(body, q) {
       </div>`).join('')}</div>`;
   $$('.frow', body).forEach(row => {
     const p = (state.projects.projects || []).find(x => x.id === row.dataset.p);
-    const f = (state.manifests[p.id]?.files || []).find(x => x.path === row.dataset.path);
-    if (!f) return;
+    const f = all.find(x => x.p.id === row.dataset.p && x.f.path === row.dataset.path)?.f;
+    if (!f || !p) return;
     row.addEventListener('click', e => { if (!e.target.closest('[data-menu]')) openFile(p, f); });
     $('[data-menu]', row).addEventListener('click', e => { e.stopPropagation(); openMenu(p, f); });
   });
@@ -705,12 +918,12 @@ function wireNav(scope) {
 /* ---------------- file actions ---------------- */
 function openFile(project, file) {
   if (file.type === 'audio') {
-    const group = (state.manifests[project.id]?.files || []).filter(f => f.type === 'audio' && (f.group || '') === (file.group || ''));
+    const group = projectFiles(project).filter(f => f.type === 'audio' && (f.group || '') === (file.group || ''));
     playQueue(project, group, group.findIndex(f => f.path === file.path));
     return;
   }
   if (file.type === 'image') {
-    const group = (state.manifests[project.id]?.files || []).filter(f => f.type === 'image' && (f.group || '') === (file.group || ''));
+    const group = projectFiles(project).filter(f => f.type === 'image' && (f.group || '') === (file.group || ''));
     openViewer(project, group, group.findIndex(f => f.path === file.path));
     return;
   }
