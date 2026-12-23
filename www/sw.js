@@ -2,9 +2,9 @@
    Indexes: network-first (fresh counts when online, last copy when not).
    Shell assets: stale-while-revalidate (instant start, updated in the background).
    Media: never touched, the browser fetches it directly. */
-const V = 'khazna-v10';
+const V = 'khazna-v11';
 const SHELL = [
-  './', 'index.html', 'app.css?v=1.0.6b', 'app.js?v=1.0.6b', 'manifest.webmanifest',
+  './', 'index.html', 'app.css?v=1.0.6c', 'app.js?v=1.0.6c', 'manifest.webmanifest',
   'fonts/cairo-400-ar.woff2', 'fonts/cairo-400-lat.woff2',
   'fonts/amiri-700-ar.woff2', 'fonts/amiri-400-ar.woff2',
   'icons/icon-192.png', 'icons/icon-512.png'

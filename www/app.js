@@ -44,6 +44,7 @@ const STR = {
     search_in: 'ابحث في هذا المشروع…', search_hint: 'اكتب كلمة وابحث في كل الملفات', files: 'ملفات',
     total: 'الحجم', updated: 'آخر تحديث', projects_n: 'مشاريع', projects_1: 'مشروع', all: 'الكل', audio: 'صوت', image: 'صور',
     book: 'كتب', data: 'بيانات', page: 'صفحات', other: 'أخرى', open: 'فتح', play: 'تشغيل', download: 'تنزيل',
+    audio_fail: 'ما قدرناش نشغّلو هاد المقطع — الملف ما كاينش فالسيرفر. جرّب التحميل.',
     copy: 'نسخ الرابط', share: 'مشاركة', open_site: 'فتح في الموقع', copied: 'تم نسخ الرابط.',
     downloaded: 'تم التنزيل في مجلد التنزيلات.', dl_browser: 'سيُفتح في المتصفح — نزّله من هناك.',
     empty_p: 'لا توجد ملفات في هذا المشروع.', empty_s: 'لا نتائج.', clear: 'إلغاء البحث',
@@ -71,6 +72,7 @@ const STR = {
     search_hint: 'Type a word to search every file', files: 'files', total: 'Size', updated: 'Updated',
     projects_n: 'projects', projects_1: 'project', all: 'All', audio: 'Audio', image: 'Images', book: 'Books', data: 'Data',
     page: 'Pages', other: 'Other', open: 'Open', play: 'Play', download: 'Download', copy: 'Copy link',
+    audio_fail: 'This track would not play — the file is not on the server. Try downloading it.',
     share: 'Share', open_site: 'Open on the site', copied: 'Link copied.', downloaded: 'Saved to Downloads.',
     dl_browser: 'Opening in the browser — save it from there.', empty_p: 'No files in this project.',
     empty_s: 'No results.', clear: 'Clear search', retry: 'Try again', loading: 'Loading…',
@@ -99,6 +101,7 @@ const STR = {
     search_hint: 'Tapez un mot pour chercher partout', files: 'fichiers', total: 'Taille',
     updated: 'Mis à jour', projects_n: 'projets', projects_1: 'projet', all: 'Tout', audio: 'Audio', image: 'Images',
     book: 'Livres', data: 'Données', page: 'Pages', other: 'Autres', open: 'Ouvrir', play: 'Lire',
+    audio_fail: 'Impossible de lire cette piste — le fichier n’est pas sur le serveur. Essayez de le télécharger.',
     download: 'Télécharger', copy: 'Copier le lien', share: 'Partager', open_site: 'Ouvrir sur le site',
     copied: 'Lien copié.', downloaded: 'Enregistré dans Téléchargements.',
     dl_browser: 'Ouverture dans le navigateur — enregistrez-le depuis là.',
@@ -325,6 +328,13 @@ function mergeCatalog(projects) {
       if (cb.subtitle && b.subtitle !== cb.subtitle) { b.subtitle = cb.subtitle; changed = true; }
       const c = coverUrl(cb);
       if (c && b.cover !== c) { b.cover = c; changed = true; }
+      /* the catalog is the only place that says where a book's audio is hosted;
+         a book already listed in projects.json has no audioHost of its own, and
+         without it its audio files were dropped and the project's old manifest
+         was shown instead. */
+      if (cb.audioHost && b.audioHost !== cb.audioHost) { b.audioHost = cb.audioHost; changed = true; }
+      if (cb.textSize && b.textSize !== cb.textSize) { b.textSize = cb.textSize; changed = true; }
+      if (cb.coverSize && b.coverSize !== cb.coverSize) { b.coverSize = cb.coverSize; changed = true; }
       if (!b.series && partNo(cb.id)) { b.series = SERIES; b.order = partNo(cb.id); changed = true; }
       return;
     }
@@ -357,6 +367,8 @@ function bookFilesFromBook(book, d) {
     mime: 'application/json', title: 'نص الكتاب والتوقيت', group: g, url: base + 'book.json' });
   out.push({ path: 'books/' + book.id + '/cover.jpg', size: book.coverSize || 0, type: 'image',
     mime: 'image/jpeg', title: t('s_cover'), group: g, url: base + 'cover.jpg' });
+  const dir = String((d && d.audioDir) || '');   // where this book's audio sits on its host, when the book says so
+  const enc = s => String(s).split('/').map(encodeURIComponent).join('/');
   aud.forEach((a, i) => {
     const p = a.p || '';
     if (!p || !host) return;
@@ -364,8 +376,16 @@ function bookFilesFromBook(book, d) {
     let title = 'المقطع ' + i;
     if (sections.length === aud.length && sections[i] && sections[i].title) title = 'المقطع ' + i + ' — ' + sections[i].title;
     else if (m && sections[+m[1]]) title = 'المقطع ' + i + ' — ' + sections[+m[1]].title + (m[2] ? ' (' + (m[2].toLowerCase() === 'a' ? 'أ' : 'ب') + ')' : '');
+    /* books are published at three different depths: host/<audioDir><p>, host/<p>,
+       or host/books/<id>/<p>. Nothing in the catalog says which, so keep every
+       address that could be the file and let the player walk them. */
+    const urls = [];
+    const add = u => { if (u && urls.indexOf(u) < 0) urls.push(u); };
+    if (dir) add('https://' + host + '/' + enc(p.indexOf(dir) === 0 ? p : dir + p));
+    add('https://' + host + '/' + enc(p));
+    add('https://' + host + '/books/' + encodeURIComponent(book.id) + '/' + enc(p));
     out.push({ path: p, size: a.size || 0, dur: a.dur, type: 'audio', mime: 'audio/mpeg', title,
-      group: g, url: 'https://' + host + '/' + p.split('/').map(encodeURIComponent).join('/') });
+      group: g, url: urls[0], urls });
   });
   return out;
 }
@@ -1028,19 +1048,26 @@ function playQueue(project, queue, i) {
   document.body.style.paddingBottom = '92px';
 }
 
+/* a track can live at more than one address on its host (see bookFilesFromBook).
+   The player walks that list instead of sitting at 0:00 on the first 404: an
+   error event or a stall with no sound moves to the next address, and when the
+   list runs out it says so in Arabic instead of staying silent. */
+let track = { urls: [], k: 0, f: null, project: null, play: false, timer: null };
+let audPref = { key: '', k: 0 };   // the address that worked for this book, reused for its other tracks
+
 function loadTrack(autoplay = true) {
   const { queue, i, project } = state.audio;
   const f = queue[i];
   if (!f) return;
   const a = au();
-  a.src = urlOf(project, f);
+  const urls = (Array.isArray(f.urls) && f.urls.length) ? f.urls.slice() : [urlOf(project, f)];
+  const prefKey = (f.group || '') + '|' + f.path.replace(/[^/]*$/, '');
+  const start = (audPref.key === prefKey && audPref.k < urls.length) ? audPref.k : 0;
+  track = { urls, k: start, f, project, play: autoplay, timer: null, prefKey };
   const saved = LS.get('khazna.pos.' + f.path, 0);
-  a.currentTime = 0;
   paintPlayer();
-  if (autoplay) {
-    a.play().catch(() => {});
-    if (saved > 3) a.addEventListener('loadedmetadata', () => { a.currentTime = saved; }, { once: true });
-  }
+  if (autoplay && saved > 3) a.addEventListener('loadedmetadata', () => { a.currentTime = saved; }, { once: true });
+  setTrackSrc();
   if ('mediaSession' in navigator) {
     navigator.mediaSession.metadata = new MediaMetadata({
       title: f.title, artist: project.title, album: f.group || ''
@@ -1053,6 +1080,36 @@ function loadTrack(autoplay = true) {
     navigator.mediaSession.setActionHandler('seekforward', () => { a.currentTime = Math.min(a.duration || 0, a.currentTime + 15); });
   }
   $$('.frow').forEach(r => r.classList.toggle('playing', r.dataset.path === f.path));
+}
+
+function setTrackSrc() {
+  const a = au();
+  a.src = track.urls[track.k];
+  a.load();
+  try { a.currentTime = 0; } catch (e) {}
+  $('#p-cur').textContent = '0:00';
+  watchStall();
+  if (track.play) a.play().catch(() => {});
+}
+
+function watchStall() {
+  clearTimeout(track.timer);
+  const a = au();
+  track.timer = setTimeout(() => {
+    if (track.play && !a.paused && a.currentTime < 0.4 && a.readyState < 3) nextAudioUrl();
+  }, 7000);
+}
+
+function nextAudioUrl() {
+  clearTimeout(track.timer);
+  if (track.k + 1 < track.urls.length) {
+    track.k += 1;
+    setTrackSrc();
+    return true;
+  }
+  toast(t('audio_fail'));
+  paintPlayer();
+  return false;
 }
 
 function paintPlayer() {
@@ -1079,11 +1136,14 @@ function initPlayer() {
   a.addEventListener('timeupdate', () => {
     const f = state.audio.queue[state.audio.i];
     if (!f) return;
+    if (a.currentTime > 0.4) { clearTimeout(track.timer); if (track.f) audPref = { key: track.prefKey, k: track.k }; }
     $('#p-cur').textContent = fmtTime(a.currentTime);
     $('#p-dur').textContent = fmtDur(a.duration);
     if (!a.seeking && a.duration) $('#p-seek').value = Math.round(a.currentTime / a.duration * 1000);
     if (Math.floor(a.currentTime) % 5 === 0) LS.set('khazna.pos.' + f.path, Math.floor(a.currentTime));
   });
+  a.addEventListener('playing', () => clearTimeout(track.timer));
+  a.addEventListener('error', () => { if (track.f && !nextAudioUrl()) paintPlayer(); });
   a.addEventListener('play', paintPlayer);
   a.addEventListener('pause', paintPlayer);
   a.addEventListener('ended', () => { if (state.audio.i < state.audio.queue.length - 1) step(1); else paintPlayer(); });
